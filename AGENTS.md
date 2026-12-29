@@ -1,134 +1,160 @@
 # AGENTS.md
 
-Guidance for AI coding agents working in the SeleniumBase repository.
+## 1. 프로젝트 개요
 
-## Project overview
+### 프로젝트명
 
-SeleniumBase is a Python framework for browser automation, end-to-end testing,
-web scraping, and bot-detection avoidance. It wraps Selenium/WebDriver and adds:
+SeleniumBase.NET
 
-- **`BaseCase`**: a `unittest.TestCase` subclass used with `pytest` / `pynose` (`self.click(...)`, `self.type(...)`, etc.)
-- **`SB()`** context manager and **`Driver()`** manager: for plain `python` scripts
-- **UC Mode** (undetected-chromedriver) and **CDP Mode** (`sb_cdp`, `sb.activate_cdp_mode()`): stealth automation on Chromium browsers, including Stealthy Playwright integration
-- CLI tools (`seleniumbase` / `sbase`), Recorder, Dashboard, Commander GUI, MasterQA, Presenter, ChartMaker, CasePlans, and `behave` (Gherkin) support
+### 개발 목표
 
-Language: Python (~99%). License: MIT. Docs: https://seleniumbase.io
+Python 기반 SeleniumBase의 핵심 기능을 C#으로 포팅하여 웹 자동화 및 크롤링에 특화된 .NET 라이브러리를 개발한다.
 
-## Repository layout
+다양한 .NET 환경의 C# 프로젝트에서 DLL을 참조하여 간편하게 브라우저를 제어할 수 있도록 한다.
 
-| Path | What it is |
-| --- | --- |
-| `seleniumbase/` | The main package. Core library code lives here (fixtures/`BaseCase`, plugins/pytest plugin, config/settings, console scripts, CDP/UC code, drivers, etc.) |
-| `sbase/` | Thin alias package so `sbase` works as a CLI/import name. Rarely needs edits |
-| `examples/` | 150+ runnable examples and tests; also serves as the project's main regression suite |
-| `examples/cdp_mode/` | CDP Mode, Pure CDP (`sb_cdp`), and Stealthy Playwright examples |
-| `help_docs/` | Markdown docs (method summary, CDP methods, syntax formats, options, etc.) |
-| `mkdocs_build/`, `mkdocs.yml` | Documentation site build for seleniumbase.io |
-| `integrations/` | CI/CD and cloud setup examples (GitHub Actions, Jenkins, Azure, GCP) |
-| `.github/` | Workflows and issue/PR templates |
-| `pytest.ini`, `setup.cfg`, `pyproject.toml`, `setup.py`, `requirements.txt` | Packaging and test configuration |
+### 핵심 요구사항
 
-Confirm exact module locations by browsing the tree before editing. Do not assume file names from memory.
+- Google Chrome 전용 지원
+- CDP Mode 및 UC Mode 최우선 지원
+- Pure CDP Mode 지원
+- 동적 웹페이지 자동화 및 데이터 크롤링 지원
+- 직관적이고 일관성 있는 공개 API 제공
+- 비동기 처리 및 작업 취소 지원
+- 안정적인 브라우저 세션 및 자원 관리
+- 외부 라이브러리 의존성 최소화
+- Python 런타임 없이 독립적으로 실행
+- 멀티 타기팅을 통한 하위 호환성 확보
 
-## Setup
+## 2. 기술 스택
 
-```bash
-git clone https://github.com/seleniumbase/SeleniumBase.git
-cd SeleniumBase/
-python -m venv .venv && source .venv/bin/activate   # a virtualenv is recommended
-pip install -e .
-seleniumbase --help                                  # or: sbase --help (verifies the install)
+| 구분 | 기술 |
+|---|---|
+| Language | C# |
+| Development SDK | .NET 10 SDK |
+| Target Frameworks | netstandard2.0;net8.0;net10.0 |
+| Test Framework Target | net10.0 |
+| Project Type | Multi-target Class Library (DLL) |
+| Project Format | SDK-style Project |
+| Browser | Google Chrome |
+| WebDriver | Selenium.WebDriver |
+| Protocol | Chrome DevTools Protocol (CDP) |
+| WebSocket | System.Net.WebSockets |
+| HTTP | System.Net.Http |
+| JSON | System.Text.Json |
+| Async | Task, async/await, CancellationToken |
+| Logging | Microsoft.Extensions.Logging.Abstractions |
+| Testing | xUnit |
+| Package Manager | NuGet |
+| Code Style | .editorconfig |
+
+## 3. 멀티 타기팅 및 호환성 정책
+
+### 대상 프레임워크
+
+```xml
+<PropertyGroup>
+  <TargetFrameworks>netstandard2.0;net8.0;net10.0</TargetFrameworks>
+</PropertyGroup>
 ```
 
-- Webdrivers (e.g. `chromedriver`) are downloaded automatically on first use, so network access is needed the first time. Manual fetch: `sbase get chromedriver`.
-- Google Chrome is the default browser. Unbranded Chromium and Chrome-for-Testing are auto-installed if needed.
-- After pulling upstream changes, re-run `pip install -e .`.
+| 대상 프레임워크 | 지원 목적 | 런타임 검증 및 테스트 |
+|---|---|---|
+| netstandard2.0 | .NET Framework 4.8.1 및 이전 .NET 환경 호환 | 제외 |
+| net8.0 | .NET 8 이상 환경 지원 | 제외 |
+| net10.0 | 최신 .NET 환경 지원 및 개발 기준 | 수행 |
 
-## Running tests
+### 호환성 관리 원칙
 
-Tests are run from inside `examples/` (which has its own `pytest.ini`):
+- 개발 SDK는 .NET 10을 사용한다.
+- 라이브러리는 세 가지 대상 프레임워크로 빌드할 수 있도록 유지한다.
+- 공통 소스코드는 대상 프레임워크 간 호환성을 우선 고려한다.
+- 프레임워크별 API 차이는 별도의 호환성 계층에서 처리한다.
+- 조건부 컴파일은 필요한 경우에만 사용한다.
+- 대상 프레임워크 간 공개 API의 일관성을 유지한다.
+- 외부 NuGet 패키지 도입 시 대상 프레임워크 지원 여부를 확인한다.
 
-```bash
-cd examples/
-pytest my_first_test.py                 # run one file
-pytest test_demo_site.py::DemoSiteTests::test_demo_site   # run one test (FILE::CLASS::METHOD)
-pytest --co -q                          # dry run: list what would be collected
-pytest my_first_test.py --headless      # no visible browser (good for CI/sandboxes)
-pytest my_first_test.py --demo          # slow, highlighted actions for debugging
-pytest test_suite.py --rs --headless    # reuse one browser session
-```
+### 검증 및 테스트 정책
 
-Useful options: `-x` (stop on first failure), `-n=NUM` (parallel), `--browser=firefox|edge|...`,
-`--uc` (UC Mode), `--html=report.html`, `--dashboard`, `--reruns=N`, `--pdb` / `--trace` (never in CI).
+- 모든 개발 과정의 기능 검증 및 테스트는 .NET 10 환경에서만 수행한다.
+- 테스트 프로젝트의 대상 프레임워크는 `net10.0`으로 고정한다.
+- 단위 테스트, 통합 테스트, 브라우저 실행 테스트는 .NET 10에서만 수행한다.
+- 하위 프레임워크에 대한 별도의 테스트 프로젝트를 생성하지 않는다.
+- 하위 프레임워크의 빌드 호환성과 실제 런타임 검증을 구분한다.
+- 별도 요청이 없는 한 하위 런타임 환경을 설치하거나 실행하지 않는다.
 
-Things to know:
+## 4. 개발 원칙
 
-- **Most tests need a real browser and live websites.** They can fail from network problems, site changes, or bot-detection rather than from your changes. Run the smallest relevant test(s), not the whole `examples/` folder, and use `--headless` when no display is available.
-- `test_fail.py` and parts of `test_suite.py` **fail on purpose** to demonstrate logging. Do not "fix" them.
-- Files named `raw_*.py` are run with plain `python`, not `pytest`.
-- Tests using the `sb` pytest fixture only work with `pytest`.
-- Failure logs and screenshots go to `latest_logs/` (older ones to `archived_logs/`). Do not commit these.
-- Test discovery: files matching `test_*.py` or `*_test.py`; methods starting with `test_`.
+### 포팅 원칙
 
-## Code style and conventions
+- 원본 Python 소스코드를 참조하여 기능과 동작 원리를 파악한다.
+- C# 및 .NET 환경에 적합한 방식으로 재설계한다.
+- Selenium .NET 및 .NET 표준 라이브러리의 기능을 우선 활용한다.
+- 중복 기능과 레거시 호환용 API를 통합한다.
+- 원본 Python 소스코드를 임의로 수정하거나 삭제하지 않는다.
+- 포팅 문서에 정의된 기능 범위와 우선순위를 준수한다.
 
-- Match the surrounding code. This is a large, long-lived codebase; avoid drive-by reformatting or unrelated refactors.
-- Follow the repo's flake8/PEP 8 configuration (see `setup.cfg` / CI config). Python lines follow the default flake8 settings, e.g. the 79-character limit.
-- Keep Python version compatibility with what `setup.py` / `pyproject.toml` declare as supported. Don't use syntax newer than the minimum supported version.
-- Public API naming: prefer the current names (`goto`, not `open`; `sb.goto(...)` in CDP Mode). Older aliases are kept for backwards compatibility. Don't remove or rename public methods without a strong reason.
-- Selectors: CSS selectors by default; XPath is auto-detected. `:contains("text")` is supported in SeleniumBase selectors.
-- Prefer built-in SeleniumBase methods (automatic waits, clean errors) over raw `self.driver` calls. Use raw WebDriver only when no SeleniumBase method exists.
-- Avoid `time.sleep()` in library code; use the framework's wait methods and timeouts. `self.sleep()` is acceptable in demo/example scripts.
-- Do not add heavy new dependencies. Any dependency change must be reflected in `requirements.txt`, `setup.py`, and `pyproject.toml` as applicable.
+### 코딩 원칙
 
-## Making changes
+- Microsoft 공식 C# 코딩 컨벤션을 준수한다.
+- 코드 식별자는 영어로 작성한다.
+- 주석 및 개발 문서는 한국어로 작성한다.
+- 공개 API에는 XML 문서 주석을 작성한다.
+- 비동기 처리와 명시적인 자원 해제를 기본으로 한다.
+- 코드 중복과 불필요한 추상화를 최소화한다.
+- 상세 규칙은 C# 코딩 컨벤션 문서를 따른다.
 
-**Adding or changing a public method**
+## 5. 개발 우선순위
 
-1. Implement it in the relevant module under `seleniumbase/`. Where the method exists in more than one API surface (e.g. `BaseCase`, `SB`/`Driver`, CDP Mode `sb_cdp`), keep them consistent.
-2. Add or update an example/test in `examples/` (CDP examples in `examples/cdp_mode/`).
-3. Update the relevant doc in `help_docs/` (e.g. `method_summary.md`, `cdp_mode_methods.md`), and `README.md` only if it's a headline feature.
-4. If the change is user-visible, note it in `CHANGELOG.md` only if maintainers' convention for the release requires it. Check recent entries first.
+| 등급 | 기능 수 | 개발 방침 |
+|---|---:|---|
+| P0 | 26개 | 필수 구현 |
+| P1 | 22개 | 우선 추가 |
+| P2 | 16개 | 선택적 구현 |
+| P3 | 39개 | 구현 제외 |
+| 합계 | 103개 | 전체 분석 대상 |
 
-**Adding a command-line option**
+CDP Mode와 UC Mode의 기술적 실현 가능성을 우선 검증한다.
 
-Options are defined in the pytest plugin (`seleniumbase/plugins/pytest_plugin.py`) and mirrored elsewhere (pynose plugin, `behave` support, `sb_manager` / `SB()` args, docs in `help_docs/customizing_test_runs.md`, and the `options` console script). Update every place the option surfaces.
+상세 개발 범위는 MVP 개발 범위 문서를 따른다.
 
-**Docs**
+## 6. 포팅 문서
 
-Docs are Markdown in `help_docs/` and `examples/**/ReadMe.md`. Keep links relative to GitHub `master` consistent with existing ones.
+포팅 관련 문서는 `docs/porting/` 디렉터리에서 관리한다.
 
-## Stealth / bot-detection code: extra care
+| 번호 | 문서 | 주요 내용 | 상태 |
+|---|---|---|---|
+| 01 | [feature-catalog.md](docs/porting/01-feature-catalog.md) | 전체 기능 목록 및 분류 | 작성 완료 |
+| 02 | [api-inventory.csv](docs/porting/02-api-inventory.csv) | 원본 API 및 소스코드 위치 | 작성 완료 |
+| 03 | [dotnet-comparison.md](docs/porting/03-dotnet-comparison.md) | Selenium .NET 기능 비교 | 작성 완료 |
+| 04 | [feature-evaluation.csv](docs/porting/04-feature-evaluation.csv) | 기능 평가 및 의존성 | 작성 완료 |
+| 05 | [core-checklist.md](docs/porting/05-core-checklist.md) | 핵심 기능 선정 체크리스트 | 작성 완료 |
+| 06 | [mvp-scope.md](docs/porting/06-mvp-scope.md) | MVP 개발 범위 및 인수 조건 | 작성 완료 |
+| 07 | [coding-conventions.md](docs/porting/07-coding-conventions.md) | Microsoft C# 코딩 컨벤션 | 작성 완료 |
+| 08 | [architecture.md](docs/porting/08-architecture.md) | 프로젝트 구조 및 아키텍처 | 작성 완료 |
+| 09 | [development-guidelines.md](docs/porting/09-development-guidelines.md) | 개발 및 테스트 상세 규칙 | 작성 완료 |
+| 10 | [compatibility.md](docs/porting/10-compatibility.md) | 멀티 타기팅 및 호환성 관리 | 작성 완료 |
 
-UC Mode and CDP Mode are among the project's most actively developed and most fragile areas.
+## 7. AI 에이전트 작업 지침
 
-- Small changes to launch flags, driver patching, timing, or CDP calls can silently break stealth on real sites. Test against the bot-detection examples (e.g. `examples/cdp_mode/raw_cdp_browserscan.py`, `raw_gitlab.py`) in **headed** mode where possible.
-- Don't add code whose purpose is to help users abuse, attack, or harm third-party sites. Legitimate automation, testing, and scraping use cases are the scope.
-- Be conservative with anything touching CAPTCHA handling (`solve_captcha`), proxies, and user-agent handling.
+### 작업 시작 전
 
-## Safety and hygiene
+- 프로젝트 목표와 관련 포팅 문서를 확인한다.
+- 작업 대상 기능의 원본 Python 구현을 확인한다.
+- 기존 코드와 기능 간 의존성을 파악한다.
+- 멀티 타기팅에 따른 API 호환성을 고려한다.
 
-- **Never commit secrets**: proxy credentials, API keys, 2FA keys, DB or S3 credentials (these can live in `settings.py` / custom settings files). Use placeholders.
-- Don't commit generated artifacts: `latest_logs/`, `archived_logs/`, `downloaded_files/`, `dashboard.html`, `report.html`, `__pycache__/`, downloaded drivers in `seleniumbase/drivers/`.
-- Don't hit third-party sites in a loop or at load. Keep example scripts polite and short.
-- Avoid destructive shell commands outside the repo directory. Browser profiles and driver folders can be large; clean up test-created folders you generate.
+### 작업 진행 중
 
-## Pull request checklist
+- 요청된 작업 범위를 준수한다.
+- 기존 코드 구조와 코딩 컨벤션을 유지한다.
+- 불필요한 파일 생성 및 리팩터링을 지양한다.
+- 민감한 정보와 인증 정보를 코드 및 로그에 기록하지 않는다.
+- 주요 기술 스택과 프로젝트 구조를 임의로 변경하지 않는다.
 
-- [ ] Change is focused and minimal; no unrelated formatting churn
-- [ ] Relevant examples run locally (`pytest <file> --headless` or plain `python` for `raw_*.py`)
-- [ ] flake8-clean for touched files
-- [ ] New/changed public behavior has an example and doc update
-- [ ] No secrets, logs, or generated files included
-- [ ] See `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md` for project policy
+### 작업 완료 후
 
-## Useful references
-
-- Docs site: https://seleniumbase.io
-- Method summary: `help_docs/method_summary.md`
-- CDP Mode methods: `help_docs/cdp_mode_methods.md`
-- CDP Mode guide: `examples/cdp_mode/ReadMe.md`
-- Syntax formats (BaseCase / SB / Driver / sb fixture / sb_cdp): `help_docs/syntax_formats.md`
-- CLI options: `help_docs/customizing_test_runs.md`
-- UC Mode: `help_docs/uc_mode.md`
-- Console scripts: `seleniumbase/console_scripts/ReadMe.md`
+- .NET 10 SDK를 사용하여 빌드한다.
+- 기능 검증 및 테스트는 .NET 10 환경에서만 수행한다.
+- 변경 사항에 따라 관련 문서를 갱신한다.
+- 변경 내용과 검증 결과를 한국어로 보고한다.
+- 사용자 요청 없이 Git 커밋 및 푸시를 수행하지 않는다.
