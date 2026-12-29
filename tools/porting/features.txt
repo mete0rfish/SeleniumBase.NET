@@ -1,0 +1,104 @@
+# 번호|기능|영문|점수 5축|필수 의존|.NET 대응|동작과 판단 근거|메서드명 정규식(전체 일치)
+101|브라우저 시작·종료|Session lifecycle|55543|-|+Chrome.ChromeDriver|호출 프로젝트가 Chrome 세션을 만들고 예외·취소 시에도 자신이 연 자원만 정리|SB Driver DriverContext get_driver quit stop start_browser close_browser
+102|드라이버 설치·버전 확인|Driver installation|43333|101|+Selenium Manager|Chrome 버전 호환 실패는 즉시 알려주되 별도 설치·업데이트 관리 화면은 생략|get.*version install_driver
+103|브라우저 종류 선택|Browser selection|00014|101|=DriverOptions|지원 브라우저를 Google Chrome으로 고정해 타 브라우저 선택과 호환 계층 제외|is_chromium
+104|연결 상태 확인|Connection health|55543|101|+IWebDriver / CDP 세션|UC 연결과 CDP 채널의 상태를 별개로 확인해 잘못된 대상에 명령을 보내지 않도록 처리|is_connected is_online
+105|기본 WebDriver 접근|Raw driver access|33324|101|=IWebDriver|기본 동작은 공통 API로 처리하고 WebDriver 전용 접근은 독립 CDP에 제공할 수 없어 후순위|
+201|기본 실행 옵션|Launch modes|55533|101|+Chrome.ChromeOptions|Chrome 실행 경로와 화면 표시 여부를 호출 프로젝트가 지정|
+202|창 크기·위치|Window geometry|33324|101|+IWindow|반응형 화면에서 크기 재현이 필요할 때 추가|get_(screen|window).* set_window.* maximize.* minimize.* medimize reset_window_size tile_windows
+203|프로필·확장 프로그램|Profiles and extensions|43332|101|+Chrome.ChromeOptions|반복 방문에 유용한 프로필 경로를 우선하고 확장 프로그램 설치 자동화는 후순위|install_addon
+204|브라우저별 고급 옵션|Browser preferences|32322|101|+Chrome.ChromeOptions|Chrome 전용 고급 환경설정은 실제 사이트 요구가 있을 때 추가|grant.*permissions reset_permissions disable_beforeunload
+205|언어·사용자 에이전트|Locale and user agent|33324|101|+Chrome.ChromeOptions|다국어 페이지에서 지역별 결과가 필요한 경우에 적용|get_user_agent get_locale_code set_locale
+206|시작 속도·렌더링 조정|Rendering options|23222|101|+DriverOptions|리소스 로딩 최적화는 수집 결과 누락 위험을 검증한 후 도입|
+301|URL 이동|Navigation|55543|101 704|+INavigation.GoToUrl|목록·상세·다음 페이지로 이동하고 호출자에게 최종 주소를 제공|open open_url goto go_to visit visit_url .*start_page .*if_not_url is_valid_url
+302|이력 이동·새로고침|History and refresh|43324|101|=INavigation|목록 복귀나 수동 갱신이 필요한 페이지에서 유용|(?:default_)?(?:reload.*|refresh.*|go_back|go_forward|back|forward) get_navigation_history
+303|HTML 직접 로딩|HTML loading|22223|101|+IJavaScriptExecutor|로컬 테스트에는 유용하나 일반 수집은 URL 탐색으로 시작|load_html.* open_html_file set_content
+401|단일 요소 검색|Single element|55543|101 701|+ISearchContext.FindElement|두 실행 경로에서 CSS와 XPath로 같은 요소를 조회|find find_element select get_element locator get_parent default_find_element get_active_element get_nested_element querySelector query_selector
+402|여러 요소 검색|Element collections|55543|401|+ISearchContext.FindElements|반복되는 목록·표의 모든 행을 문서 순서로 수집하고 빈 목록을 구분|find_all find_elements find_visible_elements select_all default_find_elements querySelectorAll query_selector_all
+403|확장 선택자·변환|Extended selectors|44342|401|-|텍스트 포함 문법과 선택자 변환은 편의 기능으로 추가 검토|convert_.* .*contains_selector.* find_.*by_text
+404|Shadow DOM 탐색|Shadow DOM|33333|401|+IWebElement.GetShadowRoot|웹 컴포넌트 사용 페이지의 탐색을 보완|.*shadow.*
+405|요소 상태 확인|Element state|55443|401|+IWebElement.Displayed|가시성·활성화 상태로 다음 페이지 이동과 추가 로딩 가능 여부를 판단|is_(element_(present|visible|clickable|enabled)|checked|selected|attribute_present|.*text.*) is_in_viewport
+501|기본 클릭|Click|55543|401 702|+IWebElement.Click|더 보기·검색·페이지 이동 버튼을 한 번씩 조작하고 결과 변화는 조건으로 대기|click click_xpath click_active_element click_element
+502|조건·순서별 클릭|Conditional clicks|34333|501|+IWebElement.Click|반복 클릭과 조건부 클릭은 기본 클릭 및 상태 조회의 조합으로도 가능|click_(if.*|nth.*|visible.*|chain) slow_click nested_click
+503|링크 검색·클릭|Link actions|34334|501|+By.LinkText|링크 텍스트 기반 클릭은 URL 추출과 CSS 검색으로 대체 가능|click_.*link.* get_.*link.*attribute
+504|텍스트 교체|Replace text|55543|401 702|+IWebElement.Clear + SendKeys|검색어와 필터 값을 교체해 수집 대상 지정|type input fill write update_text fast_type type_text
+505|텍스트 추가·키 전송|Append text|34334|401 702|+IWebElement.SendKeys|기본 검색은 값 교체와 제출로 처리하고 글자 추가·개별 키 전송은 이후 지원|send_keys add_text press_keys fast_keys
+506|지우기·포커스·제출|Form actions|34324|401|+IWebElement.Clear / Submit|명시적인 포커스와 개별 제출은 기본 폼 조작을 보완|focus.* clear clear_input submit
+507|체크박스·라디오|Checkboxes and radios|34334|405 501|+IWebElement.Selected|필터가 체크박스인 페이지의 중복 클릭 방지|(?:un)?check_if_.* (?:un)?select_if_.*
+508|드롭다운|Select lists|34334|401|+Support.UI.SelectElement|표준 select 기반 필터에 필요한 별도 편의 API|select_option.* get_select_options
+601|복합 마우스 조작|Pointer actions|34333|401|+Interactions.Actions|호버·드래그로 메뉴를 여는 페이지의 추가 동작|hover.* double_click.* context_click right_click drag.* click_with_offset click_and_hold mouse_.*
+602|스크롤|Scrolling|55443|401|+Interactions.Actions|지연 로딩 목록을 스크롤하여 다음 항목을 노출|.*scroll.*
+603|방향키·단축키|Keyboard actions|23224|401|=Interactions.Actions|방향키와 조합키 기반 UI를 사용할 때 추가|press_.*arrow
+604|데스크톱 좌표·입력|Desktop input|12122|101|-|OS 입력은 헤드리스 DLL의 공통 동작에서 제외|gui_(?!.*captcha).* get_gui_.* get_element_at_x_y
+701|제한 시간·실패 처리|Timeouts and errors|55554|101|+Support.UI.WebDriverWait|비동기 호출의 취소·제한 시간과 실패한 작업을 호출자가 구분|.*timeout.* set_time_limit runtime_limit .*exception
+702|요소 자동 대기·재탐색|Element waits and recovery|55553|701 405|+Support.UI.WebDriverWait|페이지 재렌더링 시 갱신된 요소를 찾고 클릭·입력 중복 실행 방지|wait_for_(element.*|selector|query_selector) .*retry.*
+703|텍스트·속성·복합 대기|Content waits|55443|702|+Support.UI.WebDriverWait|문구·속성·목록 개수의 변화로 AJAX 갱신 완료와 빈 결과를 판별|wait_for_(.*text.*|attribute.*|any_of.*) find_.*text
+704|페이지 준비 대기|Page readiness|55543|701 901|+ITimeouts.PageLoad|탐색 종료와 동적 콘텐츠 준비를 구분해 빈 목록의 조기 반환을 예방|wait_for_ready_state_complete
+705|프레임워크별 대기|Framework waits|12122|704|-|프레임워크 전용 대기 대신 공통 조건 대기를 사용|wait_for_angularjs
+706|고정 지연|Fixed delay|11115|101|-|정해진 지연은 호출 측의 .NET 시간 함수로 처리|wait sleep
+801|페이지 정보·소스|Page metadata and source|55533|101|+IWebDriver.Title / Url / PageSource|결과의 출처와 재처리를 위해 현재 URL·제목·렌더링된 HTML 반환|get_(current_url|origin|html|page_source|page_title|title|domain_url|page_info|content|url) save_(page_source|as_html) get_document get_flattened_document get_all_urls
+802|요소 텍스트|Element text|55543|401 702|+IWebElement.Text|표·목록에서 보이는 텍스트와 전체 노드 내용을 구분해 수집|get_(text|text_content|numeric_text)
+803|속성·프로퍼티·값|Attributes and properties|55543|401|+IWebElement.GetDomAttribute / GetDomProperty|href·src·data 속성과 폼의 현재 프로퍼티를 구분해 수집|get_(attributes?|property.*|value|image_url|js_attributes|active_element_css) get_element_.* get_position js_dumps
+804|HTML 파싱·링크 수집|HTML parsing|55443|402 803 801|+ISearchContext / System.Uri|페이지의 링크를 절대 URL로 변환하고 중복을 제거해 호출 프로젝트에 반환|get_beautiful_soup get_unique_links
+901|스크립트 실행|Script execution|55543|101|=IJavaScriptExecutor.ExecuteScript|동적 콘텐츠를 조회하는 스크립트의 인수와 반환값을 공통 API로 전달|evaluate execute_script safe_execute_script run_javascript
+902|비동기 스크립트|Async scripts|34324|901|=IJavaScriptExecutor.ExecuteAsyncScript|페이지 내부 콜백 완료 대기 기능이며 DLL 메서드의 비동기 호출과 별개|execute_async_script
+903|DOM 조작|DOM mutation|23233|901|+IJavaScriptExecutor|수집 원문 변경을 피하기 위해 직접 DOM 수정 도구는 선택 기능으로 유지|(?:set|remove)_attributes? set_attribute_all set_(?:value|text.*) (?:hide|show|remove)_elements? internalize_links remove_from_dom save_to_dom
+904|스크립트 클릭·입력|Scripted actions|34333|901 401|+IJavaScriptExecutor|일반 클릭과 이벤트 순서가 달라 명시적 요청이 있을 때만 도입|js_(click.*|update_text|type)
+905|외부 코드·스타일 삽입|Script and style injection|11123|901|-|외부 스크립트와 스타일 주입은 일반 수집에 불필요|jquery.* activate_jquery (?:add_css|add_js|add_meta).* jq_format
+1001|창·탭 전환|Windows and tabs|55443|101 701|+ITargetLocator.Window / NewWindow|목록 탭을 유지하며 상세 탭의 결과를 수집한 뒤 원래 탭으로 복귀|(?:open_new|switch_to|close|get|manage)_.*(?:tab|window)s? bring_.*front
+1002|프레임 전환|Frames|34334|101 701|+ITargetLocator.Frame|수집 대상이 프레임 안에 있는 사이트에서 추가|switch_to_.*(?:frame.*|content) frame_switch is_element_in_an_iframe
+1003|대화상자 처리|Alerts|34334|101 701|+ITargetLocator.Alert / IAlert|예상치 못한 대화상자는 오류로 알리고 직접 수락·취소 기능은 후속 지원|.*alert.*
+1004|프레임 내용 복제|Frame content substitution|11122|1002 901|-|프레임 내용 복제는 원본 상태와 다를 수 있어 제외|set_content_to_.*
+1101|쿠키 관리|Cookies|45443|101|+ICookieJar|동일 세션에서 페이지를 오갈 때 도메인별 쿠키 상태를 유지하고 제어|.*cookie.*
+1102|웹 저장소|Web storage|34334|901|+IJavaScriptExecutor|저장소를 직접 조회해야 하는 사이트를 위한 보완 기능|.*storage.*
+1103|세션 재사용|Session reuse|34332|101|+IWebDriver|한 세션에서 반복 탐색은 기본 지원하고 별도 작업 간 세션 재사용은 후속 검토|
+1104|일회용 인증 코드|One-time codes|12232|101|-|인증 흐름은 호출 프로젝트의 계정 정책에 맡김|.*(?:mfa|totp|google_auth).*
+1201|파일 다운로드|Downloads|34333|101|+Chrome.ChromeOptions|파일 자체가 수집 대상일 때 경로 지정과 완료 확인을 추가|.*download.* set_download_path
+1202|파일 업로드|Uploads|23234|401|+IWebElement.SendKeys|업로드가 필요한 폼 자동화에 한정|choose_file show_file_choosers send_file
+1203|PDF 출력·내용 확인|PDF handling|22232|101|+WebDriver.Print / PDF 파서|PDF 텍스트 분석은 별도 파서의 영역|.*pdf.*
+1204|로컬 파일 입출력|Local files|01115|-|-|일반 파일 입출력은 호출 프로젝트의 System.IO 사용|save_file_as append_data_to_file get_file_data create_folder save_data_as
+1301|프록시 설정|Proxy|33332|101|+Proxy|조직의 네트워크 구성이 필요할 때 Chrome 프록시 설정 검토|.*proxy.*
+1302|네트워크·콘솔 관찰|Network and console logs|55442|1402|+Chromium.ChromiumDriver / CDP 이벤트|요청과 응답의 URL·상태·완료 이벤트를 연결해 동적 목록의 로딩과 오류를 관찰|.*console_log.* .*network.*
+1303|링크 상태 검사|Link validation|23223|801|-|별도 HTTP 상태 검사는 수집기 정책에 따라 수행|.*(?:404|broken_link|status_code).*
+1304|콘텐츠 필터링|Content filtering|12122|101|-|콘텐츠 필터 변경은 페이지 결과를 바꿀 수 있어 제외|ad_block block_ads
+1305|방문·참조 시뮬레이션|Referral simulation|11111|301|-|일반 자동화 시나리오에 포함되지 않는 부가 도구|generate_.*
+1401|CDP 모드 시작·전환|CDP lifecycle|55552|1402 1501 1001|?WebDriver와 CDP 세션 간 전환|같은 Chrome 탭과 페이지 상태를 유지하며 UC 세션에서 CDP 제어로 전환|.*cdp_mode.* is_cdp_mode_active cdp browser driver tab
+1402|CDP 명령·이벤트|CDP commands and events|55552|104 701|+Chromium.ChromiumDriver.ExecuteCdpCommand / DevTools 세션|명령 응답과 비동기 이벤트를 분리해 두 실행 경로에서 재사용|execute_cdp_cmd add_handler get_(?:rd_.*|endpoint_url|port|websocket_url|event_loop) default_execute_cdp_cmd
+1403|독립 CDP 브라우저·탭|Standalone CDP|54551|1402 1001 201|-|ChromeDriver 없이 Chrome에 연결해 탐색과 수집을 수행하는 독립 경로|
+1501|UC 실행·연결 관리|UC lifecycle|55551|201 104 701|-|UC 세션 실행·연결 해제·재연결 및 종료의 호환성부터 검증|uc_.* is_uc_mode_active connect disconnect reconnect
+1502|특수 페이지 상호작용|Special page interactions|11121|1501|?|특정 사이트의 특수 상호작용은 UC 세션 관리와 분리해 제외|.*captcha.*
+1601|모바일 환경 에뮬레이션|Device emulation|22233|101|+Chromium.ChromiumOptions|모바일 화면 수집이 필요할 때 Chrome 에뮬레이션 검토|
+1602|위치·시간대 설정|Geolocation and timezone|22232|1403|?Chromium.ChromiumDriver|지역·시간대별 테스트는 선택 기능|
+1701|요소·텍스트 검증|Element assertions|11124|702|+Support.UI.WebDriverWait|결과 검증은 DLL을 호출하는 프로젝트의 테스트 도구에서 수행|assert_.*(?:element|text|link|attribute).*
+1702|페이지·값 검증|Page and value assertions|11124|801|-|일반 값과 페이지 검증은 호출자 책임|assert_.* fail
+1703|지연 검증|Deferred assertions|11123|1701|-|지연 검증 보고는 테스트 프레임워크 영역|.*(?:deferred|delayed).*
+1704|HTML 품질 검사|HTML inspection|11122|801|-|HTML 품질 검사는 데이터 조회와 분리|inspect_html
+1801|스크린샷|Screenshots|34334|101|+ITakesScreenshot|수집 실패를 진단하기 위한 선택적 화면 캡처|.*screenshot.* save_element_as_image_file
+1802|시각 회귀 검사|Visual regression|11122|1801|-|시각적 회귀 테스트 도구는 제외|.*check_window
+1901|실패 증거·로그|Failure artifacts|44333|101|+IWebDriver.PageSource|상세 실패 로그는 선택적 콜백으로 제공하고 파일 저장은 호출자에게 위임|.*to_logs
+1902|대시보드·보고서|Reports and dashboards|01122|1901|-|테스트 결과 대시보드와 보고서는 DLL에서 제외|
+2001|테스트 생명주기·픽스처|Test lifecycle|01123|101|-|pytest·nose·unittest와 같은 테스트 실행기 및 픽스처는 DLL에 포함하지 않음|setUp.* tearDown.* skip main run
+2002|BDD 및 Gherkin|Behavior-driven development|01122|2001|-|BDD 문법으로 테스트를 실행하는 기능은 제외|
+2003|수동 검증·MasterQA|Manual verification|01122|2001|-|사람의 확인이 필요한 테스트 전용 흐름 제외|.*verify.*
+2004|테스트 디버그·실행 제어|Test debugging|11123|2001|-|테스트 실행기의 디버깅 옵션은 제외|
+2005|호출 빈도·실행 시간 데코레이터|Rate limiting and timing|23223|-|-|호출 빈도와 작업 일정은 소비 프로젝트가 조절|
+2101|복수 드라이버·병렬 실행|Parallel sessions|34332|101|+IWebDriver|복수 세션 동시 작업은 단일 세션의 안정성 확인 후 도입|get_new_driver switch_to_.*driver quit_extra_driver
+2102|Grid·원격 실행|Remote execution|12123|101|+Remote.RemoteWebDriver|우선 로컬 Chrome을 지원하므로 분산 실행용 Grid는 제외|
+2201|녹화·코드 생성|Recorder|11121|101|-|녹화와 코드 생성 도구는 DLL 배포 대상에서 제외|.*record.*
+2202|GUI 실행기|GUI runners|12222|2001|-|Commander와 Behave GUI는 별도 데스크톱 제품 영역|
+2203|프로젝트·객체 생성|Scaffolding|12223|-|-|테스트 틀과 페이지 객체 코드 생성은 개발 편의 기능|
+2204|CasePlans|Case plans|12123|2001|-|마크다운 기반 테스트 케이스 관리는 실행과 분리|
+2301|프레젠테이션|Presentations|11122|901|-|슬라이드 작성 및 발표는 자동화 라이브러리의 기본 흐름 밖|.*(?:presentation|slide).*
+2302|차트|Charts|11122|901|-|차트 데이터와 시각화는 분석 도구 영역|.*chart.* add_data_point
+2303|사이트 투어|Tours|11122|901|-|화면 안내 단계를 제작하고 재생하는 보조 기능|.*tour.* set_introjs_colors
+2304|입력 대화상자|Input dialogs|12122|901|-|사용자에게 직접 입력을 받는 대화형 실행 전용|.*jqc.* activate_jquery_confirm
+2305|데모·강조·메시지|Demo and highlighting|11123|901|-|데모와 화면 강조는 크롤링 결과에 필요하지 않음|.*(?:demo_mode|design_mode|messenger|highlight|message).* flash
+2401|MCP 도구|MCP server|01122|1403|-|외부 에이전트용 MCP 서버는 참조 DLL의 범위 밖|
+2402|Playwright 연동|Playwright integration|11122|1403|-|별도 Playwright 런타임과의 연동은 제외|
+2403|DB·S3 결과 저장|External reporting|11122|1901|-|수집 데이터 저장과 인증은 호출 프로젝트의 책임|
+2404|CI·컨테이너 연동|CI and containers|11123|-|-|배포 파이프라인 예제는 제품 기능에서 제외|
+2501|다국어 API|Localization|12121|-|-|번역 메서드는 원본과 동작이 겹치고 언어별 관리 비용이 큼|
+2502|CLI·도움말|Command line|01123|-|-|호출 프로젝트가 DLL을 직접 참조하므로 별도 CLI와 도움말 제외|
+2503|설정·사용자 변수|Configuration|23224|-|-|필수 Chrome 옵션은 공개 API에서 전달하고 파일 기반 환경설정은 선택 기능|
+2504|문자열 난독화|Obfuscation|11112|-|-|기존 문자열 호환에만 쓰이며 비밀정보 관리는 별도 처리|
+2505|내부 지원·호환 도구|Internal utilities|12212|-|-|리소스·플랫폼·서식·호환 보조 코드는 상위 동작 단위로 재검토|

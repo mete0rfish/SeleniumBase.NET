@@ -1,0 +1,92 @@
+# 실행 옵션과 전역 설정 (소문자, 하이픈과 밑줄 통일)
+101 context
+102 driver_version hide_driver_downloads
+103 browser browser_name chrome edge ie firefox safari opera brave comet chromium cft chs use_chromium
+201 binary_location browser_executable_path headless headless1 headless2 headed gui
+202 fullscreen position maximize maximize_window size window_size window_position window_start_x window_start_y chrome_start_width chrome_start_height headless_start_width headless_start_height
+203 guest guest_mode incognito incognito_mode extension_zip extension_dir crx user_data_dir auto_ext use_auto_ext
+204 chromium_arg firefox_arg firefox_pref dark dark_mode no_sandbox ns disable_csp no_csp dcsp disable_csp_on_firefox disable_csp_on_chrome disable_features enable_web_security disable_web_security disable_ws dws enable_ws disable_beforeunload ee enable_sync do_not_track enable_popup_blocking epb no_tt remote_debug remote_debugger
+205 agent locale locale_code user_agent
+206 block_images bl disable_js disable_gpu enable_3d_apis swiftshader fast fast_mode xvfb xvfb_metrics
+301 start_page url
+701 timeout_multiplier mini_timeout small_timeout large_timeout extreme_timeout
+704 page_load_strategy pls page_load_timeout wait_for_rsc_on_page_loads wait_for_rsc_on_clicks skip_js_waits sjw
+705 wait_for_angularjs wfa
+706 slow slow_mode slowmo
+1001 switch_to_new_tabs_on_click
+1101 disable_cookies crumbs
+1103 reuse_feature_session rfs reuse_class_session reuse_session rs rcs
+1104 totp_key
+1201 archive_existing_downloads archive_downloads
+1203 external_pdf
+1301 proxy proxy_string proxy_server proxy_bypass_list proxy_driver proxy_pac_url multi_proxy pac_url host_resolver_rules raise_invalid_proxy_string_exception
+1302 log_cdp log_cdp_events open_devtools devtools
+1304 ad_block adblock ad_block_on block_ads
+1501 uc uc_cdp uc_cdp_events uc_sub uc_subprocess undetectable undetected
+1601 d_height d_width d_p_r device_height device_width device_metrics device_pixel_ratio metrics mobile mobile_emulator is_mobile
+1702 check_js js_checking_on
+1801 ss screenshot screenshots save_screenshot no_screenshot screenshot_name screenshot_with_background with_screen_shots
+1802 visual_baseline
+1901 archive_existing_logs log_path archive_logs basic_info_name page_source_name with_basic_test_info with_page_source list_fail_page list_fail_pages lfp
+1902 report show_report latest_report_dir report_archive_dir html_report results_table dashboard dash_title
+2001 is_pytest test test_id with_selenium with_testing_base
+2003 verify_delay masterqa_default_validation_message masterqa_wait_time_before_verify masterqa_start_in_full_screen_mode masterqa_max_idle_time_before_quit
+2004 ipdb pdb trace exitfirst collect_only co all_scripts esc_end fdebug final_debug final_trace ftrace raise_test_failure rtf time_limit timelimit
+2101 switch_to processes
+2102 server servername protocol port cap_string cap_file use_grid remote_webdriver_timeout
+2201 recorder recorder_ext rec rec_behave rec_gherkin rec_print rec_sb_cdp rec_sb_mgr rec_sleep record record_sleep codegen
+2305 demo demo_mode demo_sleep highlights message_duration default_demo_mode_timeout default_message_duration
+2403 with_s3_logging with_db_reporting db_host db_port db_username db_password db_schema database_env s3_log_bucket s3_bucket_url s3_selenium_access_key s3_selenium_secret_key
+2503 account data env environment settings settings_file var1 var2 var3 variables
+2504 encryption_key obfuscation_start_token obfuscation_end_token
+
+# CLI
+102 get install
+1301 proxy
+2002 behave-options
+2201 recorder record mkrec codegen
+2202 commander gui behave-gui gui-behave
+2203 mkdir mkfile extract-objects inject-objects objectify revert-objects extract_objects inject_objects revert_objects
+2204 caseplans case-plans case_plans
+2301 mkpres
+2302 mkchart
+2501 translate
+2502 print version v methods options help h
+2504 encrypt decrypt obfuscate unobfuscate
+
+# 모듈 (공개 동작 외의 구현 보조 함수 포함)
+101 browser_launcher
+102 sb_install detect_b_ver
+403 css_to_xpath xpath_to_css
+701 exceptions errors
+702 page_actions
+801 page_utils
+901 js_utils
+1103 session_helper
+1201 download_helper
+1301 proxy_helper proxy_list
+1304 ad_block_list
+1403 cdp_driver sb_cdp
+1501 undetected
+1801 screen_shots
+1802 visual_helper
+1901 log_helper page_source basic_test_info colored_traceback
+1902 report_helper
+2001 plugins unittest_helper base_case
+2002 behave steps
+2003 masterqa
+2102 capabilities_parser
+2201 recorder_helper recorder_js sb_recorder sb_mkrec
+2202 sb_commander sb_behave_gui
+2203 sb_mkdir sb_mkfile sb_objectify
+2204 sb_caseplans testcase_manager
+2301 sb_mkpres
+2302 sb_mkchart
+2303 tour_helper
+2304 jqc_helper
+2401 mcp_servers
+2403 s3_manager mysql db_reporting_plugin s3_logging_plugin
+2501 translate
+2502 console_scripts
+2503 settings_parser
+2504 encryption obfuscate unobfuscate
