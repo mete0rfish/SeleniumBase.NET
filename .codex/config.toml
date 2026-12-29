@@ -1,0 +1,11 @@
+# 로컬 Codex에서 이 프로젝트를 신뢰한 뒤 /hooks에서 훅을 검토한다.
+# 쓰기 권한은 사용자에게 요청하고, 훅은 매 요청에 사전 설명 절차를 전달한다.
+sandbox_mode = "read-only"
+approval_policy = "on-request"
+approvals_reviewer = "user"
+
+[[hooks.UserPromptSubmit]]
+[[hooks.UserPromptSubmit.hooks]]
+type = "command"
+command = 'echo "AGENTS.md의 파일 변경 사전 승인 절차를 따른다. 파일을 추가·수정·삭제하기 전에 대상과 작업 종류, 현재 단계에서 필요한 이유, 사용자에게 달라지는 결과를 쉬운 한국어로 설명한다. 명령이나 도구가 만드는 변경도 포함한다. 해당 변경에 대한 사용자의 명시적 승인을 기다리고 승인된 범위 안에서만 한 번 실행한다. 새 변경에는 다시 승인을 받는다."'
+timeout = 5
