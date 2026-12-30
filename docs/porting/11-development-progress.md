@@ -5,11 +5,12 @@
 | 항목 | 내용 |
 |---|---|
 | 프로젝트명 | SeleniumBase.NET |
-| 현재 단계 | 분석 및 설계 완료 |
-| 다음 단계 | C# 솔루션 및 개발 환경 구성 |
-| C# 솔루션 경로 | `dotnet/SeleniumBase.NET.sln` (Phase 1 생성 예정) |
+| 현재 단계 | Phase 1 진행 중 · Step 2 솔루션 및 클래스 라이브러리 생성 완료 |
+| 다음 단계 | Step 3 멀티 타기팅 및 공통 빌드 설정 |
+| C# 솔루션 경로 | [dotnet/SeleniumBase.NET.sln](../../dotnet/SeleniumBase.NET.sln) |
 | 개발 SDK | .NET 10 SDK |
-| 대상 프레임워크 | netstandard2.0, net8.0, net10.0 |
+| 현재 빌드 대상 | net10.0 |
+| Step 3 목표 프레임워크 | netstandard2.0, net8.0, net10.0 |
 | 테스트 환경 | .NET 10 |
 | 지원 브라우저 | Google Chrome |
 | 최우선 기능 | CDP Mode, UC Mode, Pure CDP Mode |
@@ -42,7 +43,7 @@ MVP 진행률은 P0 기능 26개 중 검증이 완료된 기능의 비율로 계
 | 단계 | 작업 내용 | 상태 |
 |---|---|---|
 | Phase 0 | 기존 프로젝트 분석 및 포팅 설계 | ✅ 완료 |
-| Phase 1 | 솔루션 및 개발 환경 구성 | ⬜ 미착수 |
+| Phase 1 | 솔루션 및 개발 환경 구성 | 🟦 진행 중 |
 | Phase 2 | 브라우저 세션 및 공통 기반 구현 | ⬜ 미착수 |
 | Phase 3 | CDP Mode 및 UC Mode 기술 검증 | ⬜ 미착수 |
 | Phase 4 | 웹 자동화 핵심 기능 구현 | ⬜ 미착수 |
@@ -63,14 +64,14 @@ MVP 진행률은 P0 기능 26개 중 검증이 완료된 기능의 비율로 계
 
 ### Phase 1. 솔루션 및 개발 환경 구성
 
-- [ ] .NET 10 SDK 준비 및 `dotnet/global.json` 구성
-- [ ] `dotnet/SeleniumBase.NET.sln` 생성
-- [ ] `dotnet/src/SeleniumBase/SeleniumBase.csproj` 클래스 라이브러리 생성
+- [x] .NET 10 SDK 준비 및 `dotnet/global.json` 구성
+- [x] `dotnet/SeleniumBase.NET.sln` 생성
+- [x] [SeleniumBase.csproj](../../dotnet/src/SeleniumBase/SeleniumBase.csproj) 클래스 라이브러리 생성 및 솔루션 등록
 - [ ] 멀티 타기팅 설정
 - [ ] `dotnet/Directory.Build.props`에 공통 빌드 설정 구성
 - [ ] `dotnet/Directory.Packages.props`에 NuGet 패키지 중앙 관리 설정
 - [ ] `dotnet/.editorconfig`에 C# 코딩 규칙 적용
-- [ ] 저장소 루트의 `.gitignore`에서 .NET 빌드 및 테스트 결과물 제외
+- [x] 저장소 루트의 `.gitignore`에서 .NET 빌드 및 테스트 결과물 제외
 - [ ] `dotnet/tests/SeleniumBase.UnitTests/`에 단위 테스트 프로젝트 생성
 - [ ] `dotnet/tests/SeleniumBase.IntegrationTests/`에 통합 테스트 프로젝트 생성
 - [ ] `dotnet/samples/SeleniumBase.Samples/`에 사용 예제 프로젝트 생성
@@ -223,13 +224,25 @@ MVP 진행률은 P0 기능 26개 중 검증이 완료된 기능의 비율로 계
 
 ## 5. 빌드 및 테스트 현황
 
+### 개발 환경 확인 (2026-12-30)
+
+- Debian 13 x64 작업 공간의 `/workspace/.dotnet/`에 SDK 10.0.405를 설치했다. 설치 파일의 SHA-512가 Microsoft 배포 정보와 일치했다.
+- `dotnet/`에서 `dotnet --info`로 `global.json` 적용과 SDK 10.0.405, .NET 런타임 10.0.16을 확인했다.
+- `global.json`은 10.0.100 이상 설치된 .NET 10.0 정식 SDK 중 최신 버전을 선택한다. 미리 보기 버전은 제외한다.
+- 외부 네트워크 접근이 허용된 환경에서 `dotnet package search xunit --take 1`로 nuget.org 조회에 성공했다.
+
 ### 빌드
 
 | 대상 프레임워크 | 결과 | 최종 확인일 |
 |---|---|---|
 | netstandard2.0 | 미실행 | — |
 | net8.0 | 미실행 | — |
-| net10.0 | 미실행 | — |
+| net10.0 | Release 빌드 성공 · 경고 0건, 오류 0건 | 2026-12-30 |
+
+Step 2에서 솔루션에 등록된 `SeleniumBase` 프로젝트를 복원하고 빌드하여 `dotnet/src/SeleniumBase/bin/Release/net10.0/SeleniumBase.dll` 생성을 확인했다.
+Step 2 빌드에서는 중간 파일을 저장소 밖 임시 경로에 생성했다. 이후 `dotnet/` 아래의 `obj/`를 Git 제외 대상에 추가했으므로 다음 빌드부터는 기본 중간 경로를 사용한다.
+
+`git check-ignore`로 기존 `bin/`과 신규 규칙을 포함한 14개 경로가 제외되고, 솔루션·프로젝트·소스·설정 및 Python 영역의 12개 경로가 제외되지 않음을 확인했다.
 
 ### 테스트
 
@@ -281,7 +294,10 @@ MVP 진행률은 P0 기능 26개 중 검증이 완료된 기능의 비율로 계
 
 | 날짜 | 작업 내용 | 관련 커밋 |
 |---|---|---|
-| 2026-12-29 | C# 솔루션 루트를 `dotnet/`으로 확정하고 Phase 1 계획과 빌드 경로 갱신 | — |
+| 2026-12-30 | Phase 1 Step 5 중 Git 제외 설정 선행 완료 · `dotnet/`의 빌드·테스트 결과물, Visual Studio 개인 설정, NuGet 패키지 제외 | — |
+| 2026-12-30 | Phase 1 Step 2 완료 · 솔루션 및 클래스 라이브러리 생성, .NET 10 Release 빌드 확인 | — |
+| 2026-12-30 | Phase 1 Step 1 완료 · .NET 10 SDK 설치, SDK 선택 설정 및 NuGet 접근 확인 | — |
+| 2026-12-29 | C# 솔루션 루트를 `dotnet/`으로 확정하고 Phase 1 계획과 빌드 경로 갱신 | `5720abe1` |
 | 2026-12-29 | 개발 진행 현황 문서 및 관리 지침 추가 | `66a4273c` |
 | 2026-12-29 | Codex 파일 변경 사전 승인 정책 추가 | `431c8dba` |
 | 2026-12-29 | 아키텍처, 코딩 컨벤션 및 개발 지침 작성 | `92cef6cd` |
@@ -292,17 +308,15 @@ MVP 진행률은 P0 기능 26개 중 검증이 완료된 기능의 비율로 계
 
 ### 현재 진행 중인 작업
 
-없음.
+Phase 1의 Step 2를 완료했다. 현재 솔루션에는 `net10.0` 클래스 라이브러리 한 개가 등록되어 있다. 테스트 프로젝트는 Step 6에서 생성한다.
 
 ### 다음 개발 대상
 
-**Phase 1. 솔루션 및 개발 환경 구성**
+**Phase 1 · Step 3. 멀티 타기팅 및 공통 빌드 설정**
 
-1. .NET 10 SDK 준비 및 NuGet 접근 확인
-2. `dotnet/`에 솔루션과 클래스 라이브러리 생성
-3. 멀티 타기팅 및 공통 빌드 설정
-4. 테스트 및 사용 예제 프로젝트 생성
-5. `dotnet/`에서 전체 빌드, .NET 10 테스트 및 예제 실행 확인
+1. `dotnet/Directory.Build.props`에 공통 빌드 설정을 구성한다.
+2. 라이브러리에 `netstandard2.0`, `net8.0`, `net10.0` 멀티 타기팅과 XML 문서 생성을 적용한다.
+3. .NET 10 SDK로 세 대상의 Release 빌드와 DLL·XML 생성을 확인한다. 런타임 테스트는 .NET 10에서만 수행한다.
 
 ### 다음 작업 시 참고 문서
 
@@ -312,7 +326,17 @@ MVP 진행률은 P0 기능 26개 중 검증이 완료된 기능의 비율로 계
 
 ### 작업 재개 시 유의사항
 
-- 현재 C# 프로젝트는 생성되지 않았다.
+- 이 작업 공간에서는 셸 시작 설정을 변경하지 않았다. 새 셸에서는 저장소 루트에서 아래와 같이 SDK와 NuGet 임시 경로를 설정한다. 다른 환경에서는 해당 환경에 설치한 .NET 10 SDK를 사용한다.
+
+```bash
+cd dotnet
+export DOTNET_ROOT=/workspace/.dotnet
+export PATH="$DOTNET_ROOT:$PATH"
+export DOTNET_CLI_HOME="$DOTNET_ROOT/cli-home"
+export TMPDIR="$DOTNET_CLI_HOME/tmp"
+dotnet --version
+```
+
 - 기존 Python 소스와 예제는 원래 위치에 유지한다. 포팅 문서와 분석 도구는 저장소 루트의 `docs/porting/`과 `tools/porting/`에서 관리한다.
 - CDP Mode 및 UC Mode의 C# 기술 검증은 수행되지 않았다.
 - 파일 변경 전 사용자 승인을 받아야 한다.

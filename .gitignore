@@ -68,6 +68,27 @@ test-results.xml
 .pydevproject
 .vscode
 
+# .NET Build Outputs
+/dotnet/**/obj/
+/dotnet/artifacts/
+/dotnet/**/*.binlog
+
+# Visual Studio
+/dotnet/**/.vs/
+/dotnet/**/*.user
+/dotnet/**/*.suo
+/dotnet/**/*.sln.docstates
+
+# NuGet Packages
+/dotnet/**/*.nupkg
+/dotnet/**/*.snupkg
+
+# Test Results & Code Coverage
+/dotnet/**/TestResults/
+/dotnet/**/*.trx
+/dotnet/**/*.coverage
+/dotnet/**/*.coveragexml
+
 # Web Drivers
 chromedriver
 geckodriver
