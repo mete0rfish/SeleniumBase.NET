@@ -11,54 +11,60 @@
 
 ## 2. 솔루션 구조
 
+하나의 Git 저장소에서 `dotnet/`을 C# 솔루션 루트로 사용한다.
+기존 Python 프로젝트와 포팅 도구는 원래 위치에 두어 기존 실행 경로와 문서의 소스 참조를 유지한다.
+
 ```text
 SeleniumBase.NET/
 ├── AGENTS.md
-├── SeleniumBase.NET.sln
-├── .editorconfig
-├── Directory.Build.props
-├── Directory.Packages.props
-│
-├── src/
-│   └── SeleniumBase/
-│       ├── SeleniumBase.csproj
-│       ├── Abstractions/
-│       ├── Browser/
-│       ├── Cdp/
-│       ├── UC/
-│       ├── Core/
-│       ├── Elements/
-│       ├── Actions/
-│       ├── Waits/
-│       ├── Crawling/
-│       ├── Network/
-│       ├── Models/
-│       ├── Options/
-│       ├── Exceptions/
-│       ├── Compatibility/
-│       └── Utilities/
-│
-├── tests/
-│   ├── SeleniumBase.UnitTests/
-│   └── SeleniumBase.IntegrationTests/
-│
-├── samples/
-│   └── SeleniumBase.Samples/
-│
+├── .gitignore
+├── .codex/
+├── dotnet/
+│   ├── SeleniumBase.NET.sln
+│   ├── global.json
+│   ├── .editorconfig
+│   ├── Directory.Build.props
+│   ├── Directory.Packages.props
+│   ├── src/
+│   │   └── SeleniumBase/
+│   │       ├── SeleniumBase.csproj
+│   │       ├── Abstractions/
+│   │       ├── Browser/
+│   │       ├── Cdp/
+│   │       ├── UC/
+│   │       ├── Core/
+│   │       ├── Elements/
+│   │       ├── Actions/
+│   │       ├── Waits/
+│   │       ├── Crawling/
+│   │       ├── Network/
+│   │       ├── Models/
+│   │       ├── Options/
+│   │       ├── Exceptions/
+│   │       ├── Compatibility/
+│   │       └── Utilities/
+│   ├── tests/
+│   │   ├── SeleniumBase.UnitTests/
+│   │   └── SeleniumBase.IntegrationTests/
+│   └── samples/
+│       └── SeleniumBase.Samples/
 ├── docs/
 │   └── porting/
-│
 ├── tools/
 │   └── porting/
-│
 ├── seleniumbase/
-└── examples/
+├── examples/
+├── integrations/
+└── sbase/
 ```
 
-위 트리는 목표 구조다. 디렉터리는 해당 기능을 구현하는 시점에 생성한다.
-기존 Python 소스코드와 예제는 포팅을 위한 참조 자료로 유지한다.
+위 트리는 주요 경로를 표시한 목표 구조다. Phase 1에서는 `dotnet/` 아래에 솔루션, 공통 설정, 라이브러리, 테스트 두 개와 예제 프로젝트를 구성한다.
+라이브러리 내부의 기능별 디렉터리는 해당 기능을 구현하는 시점에 생성한다.
+기존 Python 원본과 예제는 분석과 동작 비교를 위한 읽기 전용 자료로 취급한다.
 
 ## 3. 디렉터리별 책임
+
+아래 경로는 라이브러리 프로젝트 디렉터리인 `dotnet/src/SeleniumBase/`를 기준으로 한다.
 
 | 디렉터리 | 책임 |
 |---|---|

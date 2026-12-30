@@ -16,6 +16,9 @@ SeleniumBase.NET은 다양한 .NET 환경에서 사용할 수 있도록 멀티 �
 
 ## 3. 프로젝트 설정
 
+저장소 루트 기준으로 `dotnet/global.json`에서 .NET 10 SDK를 선택하고 `dotnet/Directory.Build.props`에서 공통 빌드 설정을 관리한다.
+아래 멀티 타기팅 설정은 `dotnet/src/SeleniumBase/SeleniumBase.csproj`에만 적용한다. 테스트와 예제는 `net10.0`만 대상으로 한다.
+
 ### 라이브러리 프로젝트
 
 ```xml
@@ -102,21 +105,23 @@ Microsoft는 대상 프레임워크의 기본 버전보다 높은 언어 버전�
 - 공통 구현을 우선한다.
 - 조건부 컴파일의 범위를 최소화한다.
 - 비즈니스 로직에 조건부 컴파일이 분산되지 않도록 한다.
-- 호환성 처리는 `Compatibility` 디렉터리에서 관리한다.
+- 호환성 처리는 `dotnet/src/SeleniumBase/Compatibility/`에서 관리한다.
 - 동일한 공개 API와 동작을 유지한다.
 
 ## 7. NuGet 패키지 관리
 
 - 세 가지 대상 프레임워크의 지원 여부를 확인한다.
 - 필요한 경우 프레임워크별 조건부 패키지 참조를 사용한다.
-- 외부 패키지 버전은 `Directory.Packages.props`에서 중앙 관리한다.
+- 외부 패키지 버전은 `dotnet/Directory.Packages.props`에서 중앙 관리한다.
 - 불필요한 패키지 참조와 중복 의존성을 제거한다.
 - 최신 버전보다 대상 프레임워크 호환성과 안정성을 우선한다.
 
 ## 8. 빌드 결과물
 
+저장소 루트에서 본 라이브러리의 Release 빌드 결과물 경로는 다음과 같다.
+
 ```text
-bin/
+dotnet/src/SeleniumBase/bin/
 └── Release/
     ├── netstandard2.0/
     │   ├── SeleniumBase.dll

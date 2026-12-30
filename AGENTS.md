@@ -45,7 +45,7 @@ Python 기반 SeleniumBase의 핵심 기능을 C#으로 포팅하여 웹 자동�
 | Logging | Microsoft.Extensions.Logging.Abstractions |
 | Testing | xUnit |
 | Package Manager | NuGet |
-| Code Style | .editorconfig |
+| Code Style | `dotnet/.editorconfig` |
 
 ## 3. 멀티 타기팅 및 호환성 정책
 
@@ -84,13 +84,19 @@ Python 기반 SeleniumBase의 핵심 기능을 C#으로 포팅하여 웹 자동�
 
 ## 4. 개발 원칙
 
+### 작업 디렉터리
+
+- 하나의 Git 저장소에서 C# 솔루션과 설정, 소스, 테스트, 예제는 `dotnet/` 아래에 둔다.
+- .NET CLI 명령은 `dotnet/SeleniumBase.NET.sln`이 있는 `dotnet/`에서 실행한다.
+- 포팅 문서와 분석 도구는 저장소 루트의 `docs/porting/`과 `tools/porting/`에 유지한다.
+
 ### 포팅 원칙
 
 - 원본 Python 소스코드를 참조하여 기능과 동작 원리를 파악한다.
 - C# 및 .NET 환경에 적합한 방식으로 재설계한다.
 - Selenium .NET 및 .NET 표준 라이브러리의 기능을 우선 활용한다.
 - 중복 기능과 레거시 호환용 API를 통합한다.
-- 원본 Python 소스코드를 임의로 수정하거나 삭제하지 않는다.
+- 기존 Python 원본과 예제(`seleniumbase/`, `examples/`, `integrations/`, `sbase/` 등)는 제자리에 보존하고 별도 승인 없이 수정·이동·삭제하지 않는다.
 - 포팅 문서에 정의된 기능 범위와 우선순위를 준수한다.
 
 ### 코딩 원칙

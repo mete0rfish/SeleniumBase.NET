@@ -90,24 +90,35 @@ FindElementAsync_ElementMissing_ThrowsTimeoutException()
 
 ## 4. 빌드 및 테스트 명령어
 
-아래 명령어는 [솔루션 구조](08-architecture.md)가 생성된 이후 저장소 루트에서 사용한다.
+[솔루션 구조](08-architecture.md)를 생성한 후 저장소 루트에서 `dotnet/`으로 이동한다.
+이 위치에서 .NET CLI를 실행하면 `dotnet/global.json`의 SDK 선택 기준이 적용된다.
+아래 명령은 위에서부터 순서대로 실행한다.
 
 ```bash
+# 저장소 루트에서 C# 솔루션 루트로 이동
+cd dotnet
+dotnet --version
+
 # 패키지 복원
 dotnet restore SeleniumBase.NET.sln
 
 # 전체 대상 프레임워크 빌드
-dotnet build SeleniumBase.NET.sln -c Release
+dotnet build SeleniumBase.NET.sln -c Release --no-restore
 
 # 단위 테스트
-dotnet test tests/SeleniumBase.UnitTests -f net10.0
+dotnet test tests/SeleniumBase.UnitTests -c Release -f net10.0 --no-build
 
 # 통합 테스트
-dotnet test tests/SeleniumBase.IntegrationTests -f net10.0
+dotnet test tests/SeleniumBase.IntegrationTests -c Release -f net10.0 --no-build
+
+# 사용 예제 실행
+dotnet run --project samples/SeleniumBase.Samples -c Release -f net10.0 --no-build
 
 # 코드 스타일 검사
 dotnet format SeleniumBase.NET.sln --verify-no-changes
 ```
+
+코드를 변경한 뒤에는 다시 빌드하고 테스트한다. [포팅 분석 도구](06-mvp-scope.md#재현-방법)는 기존과 같이 저장소 루트에서 실행한다.
 
 ## 5. Git 작업 규칙
 
