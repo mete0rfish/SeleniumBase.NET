@@ -5,8 +5,8 @@
 | 항목 | 내용 |
 |---|---|
 | 프로젝트명 | SeleniumBase.NET |
-| 현재 단계 | Phase 1 진행 중 · Step 4 NuGet 패키지 중앙 관리 구성 완료 |
-| 다음 단계 | Step 5 C# 코딩 규칙 설정 및 검사 |
+| 현재 단계 | Phase 1 진행 중 · Step 5 C# 코딩 규칙 설정 및 검사 완료 |
+| 다음 단계 | Step 6 단위 및 통합 테스트 프로젝트 생성 |
 | C# 솔루션 경로 | [dotnet/SeleniumBase.NET.sln](../../dotnet/SeleniumBase.NET.sln) |
 | 개발 SDK | .NET 10 SDK |
 | 라이브러리 빌드 대상 | netstandard2.0, net8.0, net10.0 |
@@ -69,14 +69,14 @@ MVP 진행률은 P0 기능 26개 중 검증이 완료된 기능의 비율로 계
 - [x] 라이브러리에 멀티 타기팅 설정
 - [x] [Directory.Build.props](../../dotnet/Directory.Build.props)에 공통 빌드 설정 구성
 - [x] [Directory.Packages.props](../../dotnet/Directory.Packages.props)에 NuGet 패키지 중앙 관리 설정
-- [ ] `dotnet/.editorconfig`에 C# 코딩 규칙 적용
+- [x] [.editorconfig](../../dotnet/.editorconfig)에 C# 코딩 규칙 적용
 - [x] 저장소 루트의 `.gitignore`에서 .NET 빌드 및 테스트 결과물 제외
 - [ ] `dotnet/tests/SeleniumBase.UnitTests/`에 단위 테스트 프로젝트 생성
 - [ ] `dotnet/tests/SeleniumBase.IntegrationTests/`에 통합 테스트 프로젝트 생성
 - [ ] `dotnet/samples/SeleniumBase.Samples/`에 사용 예제 프로젝트 생성
 - [x] 세 대상 프레임워크의 Release 빌드 및 DLL·XML 생성 확인
 - [ ] .NET 10에서 단위 테스트, 통합 테스트 및 예제 실행 확인
-- [ ] C# 코드 스타일 검사
+- [x] C# 코드 스타일 검사
 
 ### Phase 2. 브라우저 세션 및 공통 기반 구현
 
@@ -244,6 +244,22 @@ MVP 진행률은 P0 기능 26개 중 검증이 완료된 기능의 비율로 계
 세 대상의 라이브러리 의존성 목록에 테스트 패키지가 없음을 확인했다. 같은 커밋에서 중앙 설정을 적용한 빌드와 생략한 빌드의 DLL·XML 6개가 각각 일치했다.
 검증용 임시 프로젝트는 삭제했다. 실제 단위·통합 테스트는 Step 6에서 테스트 프로젝트를 생성한 후 실행한다.
 
+### C# 코딩 규칙 검증 (2026-12-31)
+
+[C# 코딩 컨벤션](07-coding-conventions.md)에 따라 `dotnet/` 아래의 C# 파일에 서식·명명 규칙을 경고로, 권장 스타일을 제안으로 설정했다.
+`dotnet/`에서 `dotnet format SeleniumBase.NET.sln --no-restore --verify-no-changes` 검사를 통과했다.
+현재 솔루션에는 직접 작성한 C# 소스가 없어 별도의 임시 `net10.0` 프로젝트에서 규칙을 검증했다.
+
+| 검사 | 확인 결과 |
+|---|---|
+| 명명 규칙 | 잘못된 접두사, 대소문자, `Async` 접미사 누락 등 12건에서 IDE1006 경고 확인 |
+| 서식 | IDE0055 경고 확인 후 `dotnet format whitespace`로 들여쓰기·중괄호·줄바꿈을 수정하고 재검사 통과 |
+| 권장 스타일 | 접근 제한자, 파일 범위 네임스페이스, `readonly`, 기본 자료형, `var`, 불필요한 `this.` 관련 제안 확인 |
+| 정상 코드 | `NavigateAsync_ValidUrl_LoadsPage` 등 테스트 메서드를 포함해 스타일 검사 및 Release 빌드 통과 |
+
+임시 프로젝트에서만 `EnforceCodeStyleInBuild`를 활성화해 빌드 경고를 확인한 후 임시 파일을 정리했다.
+`Async` 접미사 검사는 `async` 한정자가 있는 메서드에 적용한다. `tests/` 아래에서는 [테스트 메서드 명명 규칙](09-development-guidelines.md#테스트-메서드-명명-규칙)을 따르며, 세 부분의 구성과 의미는 코드 검토에서 확인한다.
+
 ### 빌드
 
 | 대상 프레임워크 | 적용된 C# 버전 | Release 빌드 | DLL·XML 생성 | 최종 확인일 |
@@ -312,7 +328,8 @@ MSBuild에서 세 대상 모두 `Nullable`, `ImplicitUsings`, `Deterministic`, `
 
 | 날짜 | 작업 내용 | 관련 커밋 |
 |---|---|---|
-| 2026-12-31 | Phase 1 Step 4 완료 · NuGet 패키지 중앙 관리 적용, 테스트 패키지 복원 및 세 대상의 Release 빌드 확인 | — |
+| 2026-12-31 | Phase 1 Step 5 완료 · C# 코딩 규칙 설정, 임시 코드 검증, 솔루션 스타일 검사 및 세 대상의 Release 빌드 확인 | — |
+| 2026-12-31 | Phase 1 Step 4 완료 · NuGet 패키지 중앙 관리 적용, 테스트 패키지 복원 및 세 대상의 Release 빌드 확인 | `20e64e9a` |
 | 2026-12-30 | Phase 1 Step 3 완료 · 멀티 타기팅과 공통 빌드 설정 적용, 세 대상의 Release DLL·XML 확인 | `96167702` |
 | 2026-12-30 | Phase 1 Step 5 중 Git 제외 설정 선행 완료 · `dotnet/`의 빌드·테스트 결과물, Visual Studio 개인 설정, NuGet 패키지 제외 | `bc77eed7` |
 | 2026-12-30 | Phase 1 Step 2 완료 · 솔루션 및 클래스 라이브러리 생성, .NET 10 Release 빌드 확인 | `bc77eed7` |
@@ -328,14 +345,15 @@ MSBuild에서 세 대상 모두 `Nullable`, `ImplicitUsings`, `Deterministic`, `
 
 ### 현재 진행 중인 작업
 
-Phase 1의 Step 4를 완료했다. Step 5의 Git 제외 설정은 이미 적용했고 C# 코딩 규칙 설정이 남아 있다.
+Phase 1의 Step 5를 완료했다. 실제 단위·통합 테스트 프로젝트는 아직 생성하지 않았다.
 
 ### 다음 개발 대상
 
-**Phase 1 · Step 5. C# 코딩 규칙 설정 및 검사**
+**Phase 1 · Step 6. 단위 및 통합 테스트 프로젝트 생성**
 
-1. [C# 코딩 컨벤션](07-coding-conventions.md)에 따라 `dotnet/.editorconfig`를 구성한다.
-2. `dotnet/`에서 코드 스타일 검사를 실행하고 적용 범위를 확인한다.
+1. `dotnet/tests/` 아래에 `SeleniumBase.UnitTests`와 `SeleniumBase.IntegrationTests`를 `net10.0`으로 생성하고 솔루션에 등록한다.
+2. 라이브러리 프로젝트와 중앙 관리 중인 테스트 패키지를 참조한다.
+3. 어셈블리 정보와 DLL 로드를 확인하는 초기 테스트를 작성하고 .NET 10에서 테스트 검색·실행과 코드 스타일을 검증한다.
 
 ### 다음 작업 시 참고 문서
 
