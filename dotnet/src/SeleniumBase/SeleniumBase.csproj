@@ -1,10 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks>netstandard2.0;net8.0;net10.0</TargetFrameworks>
     <OutputType>Library</OutputType>
     <AssemblyName>SeleniumBase</AssemblyName>
     <RootNamespace>SeleniumBase</RootNamespace>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <!-- netstandard2.0의 기본 C# 7.3에서는 암시적 전역 using과 nullable 참조 형식을 사용할 수 없다. -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <LangVersion>10.0</LangVersion>
   </PropertyGroup>
 </Project>

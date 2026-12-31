@@ -5,12 +5,11 @@
 | 항목 | 내용 |
 |---|---|
 | 프로젝트명 | SeleniumBase.NET |
-| 현재 단계 | Phase 1 진행 중 · Step 2 솔루션 및 클래스 라이브러리 생성 완료 |
-| 다음 단계 | Step 3 멀티 타기팅 및 공통 빌드 설정 |
+| 현재 단계 | Phase 1 진행 중 · Step 3 멀티 타기팅 및 공통 빌드 설정 완료 |
+| 다음 단계 | Step 4 NuGet 패키지 중앙 관리 구성 |
 | C# 솔루션 경로 | [dotnet/SeleniumBase.NET.sln](../../dotnet/SeleniumBase.NET.sln) |
 | 개발 SDK | .NET 10 SDK |
-| 현재 빌드 대상 | net10.0 |
-| Step 3 목표 프레임워크 | netstandard2.0, net8.0, net10.0 |
+| 라이브러리 빌드 대상 | netstandard2.0, net8.0, net10.0 |
 | 테스트 환경 | .NET 10 |
 | 지원 브라우저 | Google Chrome |
 | 최우선 기능 | CDP Mode, UC Mode, Pure CDP Mode |
@@ -67,15 +66,15 @@ MVP 진행률은 P0 기능 26개 중 검증이 완료된 기능의 비율로 계
 - [x] .NET 10 SDK 준비 및 `dotnet/global.json` 구성
 - [x] `dotnet/SeleniumBase.NET.sln` 생성
 - [x] [SeleniumBase.csproj](../../dotnet/src/SeleniumBase/SeleniumBase.csproj) 클래스 라이브러리 생성 및 솔루션 등록
-- [ ] 멀티 타기팅 설정
-- [ ] `dotnet/Directory.Build.props`에 공통 빌드 설정 구성
+- [x] 라이브러리에 멀티 타기팅 설정
+- [x] [Directory.Build.props](../../dotnet/Directory.Build.props)에 공통 빌드 설정 구성
 - [ ] `dotnet/Directory.Packages.props`에 NuGet 패키지 중앙 관리 설정
 - [ ] `dotnet/.editorconfig`에 C# 코딩 규칙 적용
 - [x] 저장소 루트의 `.gitignore`에서 .NET 빌드 및 테스트 결과물 제외
 - [ ] `dotnet/tests/SeleniumBase.UnitTests/`에 단위 테스트 프로젝트 생성
 - [ ] `dotnet/tests/SeleniumBase.IntegrationTests/`에 통합 테스트 프로젝트 생성
 - [ ] `dotnet/samples/SeleniumBase.Samples/`에 사용 예제 프로젝트 생성
-- [ ] 세 대상 프레임워크의 Release 빌드 및 DLL·XML 생성 확인
+- [x] 세 대상 프레임워크의 Release 빌드 및 DLL·XML 생성 확인
 - [ ] .NET 10에서 단위 테스트, 통합 테스트 및 예제 실행 확인
 - [ ] C# 코드 스타일 검사
 
@@ -217,7 +216,7 @@ MVP 진행률은 P0 기능 26개 중 검증이 완료된 기능의 비율로 계
 | V04 | 모드 전환 | 동일한 탭, 주소 및 입력값 유지 | 미실행 |
 | V05 | Pure CDP | ChromeDriver 없이 독립 실행 및 수집 | 미실행 |
 | V06 | 자원 관리 | 종료 후 소유 프로세스 및 연결 정리 | 미실행 |
-| V07 | 멀티 타기팅 | 세 대상 프레임워크 빌드 성공 | 미실행 |
+| V07 | 멀티 타기팅 | 세 대상 프레임워크 빌드 성공 | 통과 (2026-12-30) |
 | V08 | DLL 독립성 | 외부 C# 프로젝트에서 Python 없이 사용 | 미실행 |
 
 기술 검증 성공은 해당 기능의 전체 구현 완료와 별도로 관리한다.
@@ -233,14 +232,18 @@ MVP 진행률은 P0 기능 26개 중 검증이 완료된 기능의 비율로 계
 
 ### 빌드
 
-| 대상 프레임워크 | 결과 | 최종 확인일 |
-|---|---|---|
-| netstandard2.0 | 미실행 | — |
-| net8.0 | 미실행 | — |
-| net10.0 | Release 빌드 성공 · 경고 0건, 오류 0건 | 2026-12-30 |
+| 대상 프레임워크 | 적용된 C# 버전 | Release 빌드 | DLL·XML 생성 | 최종 확인일 |
+|---|---|---|---|---|
+| netstandard2.0 | 10.0 (명시) | 성공 | 확인 | 2026-12-30 |
+| net8.0 | 12.0 (기본) | 성공 | 확인 | 2026-12-30 |
+| net10.0 | 14.0 (기본) | 성공 | 확인 | 2026-12-30 |
 
-Step 2에서 솔루션에 등록된 `SeleniumBase` 프로젝트를 복원하고 빌드하여 `dotnet/src/SeleniumBase/bin/Release/net10.0/SeleniumBase.dll` 생성을 확인했다.
-Step 2 빌드에서는 중간 파일을 저장소 밖 임시 경로에 생성했다. 이후 `dotnet/` 아래의 `obj/`를 Git 제외 대상에 추가했으므로 다음 빌드부터는 기본 중간 경로를 사용한다.
+.NET 10 SDK 10.0.405로 솔루션을 복원하고 세 대상을 빌드했다. 경고와 오류는 각각 0건이었다.
+MSBuild에서 세 대상 모두 `Nullable`, `ImplicitUsings`, `Deterministic`, `EnableNETAnalyzers`가 활성화된 것을 확인했다. XML 문서 생성은 라이브러리 프로젝트에만 설정했다.
+
+`dotnet/src/SeleniumBase/bin/Release/<대상 프레임워크>/`에서 DLL의 대상 프레임워크와 XML의 어셈블리 이름을 확인했다. 순차 빌드와 병렬 전체 재빌드에서 생성된 DLL·XML 6개의 SHA-256 값이 각각 일치했다.
+
+이 작업 공간의 제한된 환경에서는 기본 병렬 빌드가 중단됐다. 같은 환경에서는 `dotnet/`에서 복원 후 `dotnet build SeleniumBase.NET.sln -c Release --no-restore --disable-build-servers -m:1`로 순차 빌드에 성공했다. 제한 밖에서는 병렬 빌드도 성공했다.
 
 `git check-ignore`로 기존 `bin/`과 신규 규칙을 포함한 14개 경로가 제외되고, 솔루션·프로젝트·소스·설정 및 Python 영역의 12개 경로가 제외되지 않음을 확인했다.
 
@@ -261,7 +264,7 @@ Step 2 빌드에서는 중간 파일을 저장소 밖 임시 경로에 생성했
 
 | 번호 | 관련 기능 ID | 문제 내용 | 영향 | 상태 |
 |---|---|---|---|---|
-| — | — | 등록된 이슈 없음 | — | — |
+| 01 | V07 | `netstandard2.0`의 기본 C# 7.3보다 높은 C# 10 지정은 Microsoft 공식 지원 범위 밖이다. | 현재 SDK에서 빌드에 성공했으며 하위 런타임 실행 호환성은 검증하지 않았다. | SDK 변경 시 재확인 |
 
 이슈가 발생하면 다음 내용을 기록한다.
 
@@ -285,6 +288,7 @@ Step 2 빌드에서는 중간 파일을 저장소 밖 임시 경로에 생성했
 | D08 | Python 런타임 의존성 제거 | C# 환경에서 독립 실행 |
 | D09 | 비동기 API 기본 적용 | 브라우저 및 네트워크 작업의 비동기 처리 |
 | D10 | 동일 저장소의 `dotnet/`에 C# 솔루션과 개발 설정 분리 | 기존 Python 원본, 예제 및 포팅 도구의 경로 보존 |
+| D11 | `netstandard2.0`에만 C# 10 지정 | 세 대상에 nullable 참조 형식과 암시적 전역 using을 공통 적용 |
 
 기존 설계 결정이 변경되면 변경 사유와 영향을 기록한다.
 
@@ -294,9 +298,10 @@ Step 2 빌드에서는 중간 파일을 저장소 밖 임시 경로에 생성했
 
 | 날짜 | 작업 내용 | 관련 커밋 |
 |---|---|---|
-| 2026-12-30 | Phase 1 Step 5 중 Git 제외 설정 선행 완료 · `dotnet/`의 빌드·테스트 결과물, Visual Studio 개인 설정, NuGet 패키지 제외 | — |
-| 2026-12-30 | Phase 1 Step 2 완료 · 솔루션 및 클래스 라이브러리 생성, .NET 10 Release 빌드 확인 | — |
-| 2026-12-30 | Phase 1 Step 1 완료 · .NET 10 SDK 설치, SDK 선택 설정 및 NuGet 접근 확인 | — |
+| 2026-12-30 | Phase 1 Step 3 완료 · 멀티 타기팅과 공통 빌드 설정 적용, 세 대상의 Release DLL·XML 확인 | — |
+| 2026-12-30 | Phase 1 Step 5 중 Git 제외 설정 선행 완료 · `dotnet/`의 빌드·테스트 결과물, Visual Studio 개인 설정, NuGet 패키지 제외 | `bc77eed7` |
+| 2026-12-30 | Phase 1 Step 2 완료 · 솔루션 및 클래스 라이브러리 생성, .NET 10 Release 빌드 확인 | `bc77eed7` |
+| 2026-12-30 | Phase 1 Step 1 완료 · .NET 10 SDK 설치, SDK 선택 설정 및 NuGet 접근 확인 | `bc77eed7` |
 | 2026-12-29 | C# 솔루션 루트를 `dotnet/`으로 확정하고 Phase 1 계획과 빌드 경로 갱신 | `5720abe1` |
 | 2026-12-29 | 개발 진행 현황 문서 및 관리 지침 추가 | `66a4273c` |
 | 2026-12-29 | Codex 파일 변경 사전 승인 정책 추가 | `431c8dba` |
@@ -308,15 +313,15 @@ Step 2 빌드에서는 중간 파일을 저장소 밖 임시 경로에 생성했
 
 ### 현재 진행 중인 작업
 
-Phase 1의 Step 2를 완료했다. 현재 솔루션에는 `net10.0` 클래스 라이브러리 한 개가 등록되어 있다. 테스트 프로젝트는 Step 6에서 생성한다.
+Phase 1의 Step 3을 완료했다. 현재 솔루션에는 세 프레임워크를 대상으로 하는 클래스 라이브러리 한 개가 등록되어 있다. 테스트 프로젝트는 Step 6에서 생성한다.
 
 ### 다음 개발 대상
 
-**Phase 1 · Step 3. 멀티 타기팅 및 공통 빌드 설정**
+**Phase 1 · Step 4. NuGet 패키지 중앙 관리 구성**
 
-1. `dotnet/Directory.Build.props`에 공통 빌드 설정을 구성한다.
-2. 라이브러리에 `netstandard2.0`, `net8.0`, `net10.0` 멀티 타기팅과 XML 문서 생성을 적용한다.
-3. .NET 10 SDK로 세 대상의 Release 빌드와 DLL·XML 생성을 확인한다. 런타임 테스트는 .NET 10에서만 수행한다.
+1. `dotnet/Directory.Packages.props`에서 NuGet 패키지 버전 중앙 관리를 활성화한다.
+2. .NET 10 테스트 프로젝트에 사용할 패키지의 호환성과 버전을 확인한다.
+3. 솔루션 복원과 세 대상의 Release 빌드를 다시 확인한다.
 
 ### 다음 작업 시 참고 문서
 
