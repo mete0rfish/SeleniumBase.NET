@@ -5,8 +5,8 @@
 | 항목 | 내용 |
 |---|---|
 | 프로젝트명 | SeleniumBase.NET |
-| 현재 단계 | Phase 1 진행 중 · Step 3 멀티 타기팅 및 공통 빌드 설정 완료 |
-| 다음 단계 | Step 4 NuGet 패키지 중앙 관리 구성 |
+| 현재 단계 | Phase 1 진행 중 · Step 4 NuGet 패키지 중앙 관리 구성 완료 |
+| 다음 단계 | Step 5 C# 코딩 규칙 설정 및 검사 |
 | C# 솔루션 경로 | [dotnet/SeleniumBase.NET.sln](../../dotnet/SeleniumBase.NET.sln) |
 | 개발 SDK | .NET 10 SDK |
 | 라이브러리 빌드 대상 | netstandard2.0, net8.0, net10.0 |
@@ -68,7 +68,7 @@ MVP 진행률은 P0 기능 26개 중 검증이 완료된 기능의 비율로 계
 - [x] [SeleniumBase.csproj](../../dotnet/src/SeleniumBase/SeleniumBase.csproj) 클래스 라이브러리 생성 및 솔루션 등록
 - [x] 라이브러리에 멀티 타기팅 설정
 - [x] [Directory.Build.props](../../dotnet/Directory.Build.props)에 공통 빌드 설정 구성
-- [ ] `dotnet/Directory.Packages.props`에 NuGet 패키지 중앙 관리 설정
+- [x] [Directory.Packages.props](../../dotnet/Directory.Packages.props)에 NuGet 패키지 중앙 관리 설정
 - [ ] `dotnet/.editorconfig`에 C# 코딩 규칙 적용
 - [x] 저장소 루트의 `.gitignore`에서 .NET 빌드 및 테스트 결과물 제외
 - [ ] `dotnet/tests/SeleniumBase.UnitTests/`에 단위 테스트 프로젝트 생성
@@ -230,13 +230,27 @@ MVP 진행률은 P0 기능 26개 중 검증이 완료된 기능의 비율로 계
 - `global.json`은 10.0.100 이상 설치된 .NET 10.0 정식 SDK 중 최신 버전을 선택한다. 미리 보기 버전은 제외한다.
 - 외부 네트워크 접근이 허용된 환경에서 `dotnet package search xunit --take 1`로 nuget.org 조회에 성공했다.
 
+### NuGet 패키지 중앙 관리 검증 (2026-12-31)
+
+라이브러리와 임시 `net10.0` 프로젝트에서 동일한 `dotnet/Directory.Packages.props`가 적용되는 것을 확인했다.
+임시 프로젝트는 각 `PackageReference`에 버전을 지정하지 않고 아래 세 패키지를 복원했다. Release 빌드도 경고와 오류 없이 성공했다.
+
+| 테스트 패키지 | 중앙 설정에서 복원된 버전 |
+|---|---|
+| Microsoft.NET.Test.Sdk | 18.13.0 |
+| xunit.v3 | 4.0.4 |
+| xunit.runner.visualstudio | 4.0.2 |
+
+세 대상의 라이브러리 의존성 목록에 테스트 패키지가 없음을 확인했다. 같은 커밋에서 중앙 설정을 적용한 빌드와 생략한 빌드의 DLL·XML 6개가 각각 일치했다.
+검증용 임시 프로젝트는 삭제했다. 실제 단위·통합 테스트는 Step 6에서 테스트 프로젝트를 생성한 후 실행한다.
+
 ### 빌드
 
 | 대상 프레임워크 | 적용된 C# 버전 | Release 빌드 | DLL·XML 생성 | 최종 확인일 |
 |---|---|---|---|---|
-| netstandard2.0 | 10.0 (명시) | 성공 | 확인 | 2026-12-30 |
-| net8.0 | 12.0 (기본) | 성공 | 확인 | 2026-12-30 |
-| net10.0 | 14.0 (기본) | 성공 | 확인 | 2026-12-30 |
+| netstandard2.0 | 10.0 (명시) | 성공 | 확인 | 2026-12-31 |
+| net8.0 | 12.0 (기본) | 성공 | 확인 | 2026-12-31 |
+| net10.0 | 14.0 (기본) | 성공 | 확인 | 2026-12-31 |
 
 .NET 10 SDK 10.0.405로 솔루션을 복원하고 세 대상을 빌드했다. 경고와 오류는 각각 0건이었다.
 MSBuild에서 세 대상 모두 `Nullable`, `ImplicitUsings`, `Deterministic`, `EnableNETAnalyzers`가 활성화된 것을 확인했다. XML 문서 생성은 라이브러리 프로젝트에만 설정했다.
@@ -298,7 +312,8 @@ MSBuild에서 세 대상 모두 `Nullable`, `ImplicitUsings`, `Deterministic`, `
 
 | 날짜 | 작업 내용 | 관련 커밋 |
 |---|---|---|
-| 2026-12-30 | Phase 1 Step 3 완료 · 멀티 타기팅과 공통 빌드 설정 적용, 세 대상의 Release DLL·XML 확인 | — |
+| 2026-12-31 | Phase 1 Step 4 완료 · NuGet 패키지 중앙 관리 적용, 테스트 패키지 복원 및 세 대상의 Release 빌드 확인 | — |
+| 2026-12-30 | Phase 1 Step 3 완료 · 멀티 타기팅과 공통 빌드 설정 적용, 세 대상의 Release DLL·XML 확인 | `96167702` |
 | 2026-12-30 | Phase 1 Step 5 중 Git 제외 설정 선행 완료 · `dotnet/`의 빌드·테스트 결과물, Visual Studio 개인 설정, NuGet 패키지 제외 | `bc77eed7` |
 | 2026-12-30 | Phase 1 Step 2 완료 · 솔루션 및 클래스 라이브러리 생성, .NET 10 Release 빌드 확인 | `bc77eed7` |
 | 2026-12-30 | Phase 1 Step 1 완료 · .NET 10 SDK 설치, SDK 선택 설정 및 NuGet 접근 확인 | `bc77eed7` |
@@ -313,15 +328,14 @@ MSBuild에서 세 대상 모두 `Nullable`, `ImplicitUsings`, `Deterministic`, `
 
 ### 현재 진행 중인 작업
 
-Phase 1의 Step 3을 완료했다. 현재 솔루션에는 세 프레임워크를 대상으로 하는 클래스 라이브러리 한 개가 등록되어 있다. 테스트 프로젝트는 Step 6에서 생성한다.
+Phase 1의 Step 4를 완료했다. Step 5의 Git 제외 설정은 이미 적용했고 C# 코딩 규칙 설정이 남아 있다.
 
 ### 다음 개발 대상
 
-**Phase 1 · Step 4. NuGet 패키지 중앙 관리 구성**
+**Phase 1 · Step 5. C# 코딩 규칙 설정 및 검사**
 
-1. `dotnet/Directory.Packages.props`에서 NuGet 패키지 버전 중앙 관리를 활성화한다.
-2. .NET 10 테스트 프로젝트에 사용할 패키지의 호환성과 버전을 확인한다.
-3. 솔루션 복원과 세 대상의 Release 빌드를 다시 확인한다.
+1. [C# 코딩 컨벤션](07-coding-conventions.md)에 따라 `dotnet/.editorconfig`를 구성한다.
+2. `dotnet/`에서 코드 스타일 검사를 실행하고 적용 범위를 확인한다.
 
 ### 다음 작업 시 참고 문서
 
