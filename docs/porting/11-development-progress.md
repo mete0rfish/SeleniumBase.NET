@@ -5,8 +5,8 @@
 | 항목 | 내용 |
 |---|---|
 | 프로젝트명 | SeleniumBase.NET |
-| 현재 단계 | Phase 1 진행 중 · Step 6 단위 및 통합 테스트 프로젝트 생성 및 검증 완료 |
-| 다음 단계 | Step 7 사용 예제 프로젝트 생성 |
+| 현재 단계 | Phase 1 완료 · Step 7 사용 예제 프로젝트 생성 및 실행 검증 완료 |
+| 다음 단계 | Phase 2 브라우저 세션 및 공통 기반 구현 · 브라우저 공개 API 및 옵션 설계 |
 | C# 솔루션 경로 | [dotnet/SeleniumBase.NET.sln](../../dotnet/SeleniumBase.NET.sln) |
 | 개발 SDK | .NET 10 SDK |
 | 라이브러리 빌드 대상 | netstandard2.0, net8.0, net10.0 |
@@ -42,7 +42,7 @@ MVP 진행률은 P0 기능 26개 중 검증이 완료된 기능의 비율로 계
 | 단계 | 작업 내용 | 상태 |
 |---|---|---|
 | Phase 0 | 기존 프로젝트 분석 및 포팅 설계 | ✅ 완료 |
-| Phase 1 | 솔루션 및 개발 환경 구성 | 🟦 진행 중 |
+| Phase 1 | 솔루션 및 개발 환경 구성 | ✅ 완료 |
 | Phase 2 | 브라우저 세션 및 공통 기반 구현 | ⬜ 미착수 |
 | Phase 3 | CDP Mode 및 UC Mode 기술 검증 | ⬜ 미착수 |
 | Phase 4 | 웹 자동화 핵심 기능 구현 | ⬜ 미착수 |
@@ -73,10 +73,10 @@ MVP 진행률은 P0 기능 26개 중 검증이 완료된 기능의 비율로 계
 - [x] 저장소 루트의 `.gitignore`에서 .NET 빌드 및 테스트 결과물 제외
 - [x] [SeleniumBase.UnitTests](../../dotnet/tests/SeleniumBase.UnitTests/SeleniumBase.UnitTests.csproj) 단위 테스트 프로젝트 생성 및 솔루션 등록
 - [x] [SeleniumBase.IntegrationTests](../../dotnet/tests/SeleniumBase.IntegrationTests/SeleniumBase.IntegrationTests.csproj) 통합 테스트 프로젝트 생성 및 솔루션 등록
-- [ ] `dotnet/samples/SeleniumBase.Samples/`에 사용 예제 프로젝트 생성
+- [x] [SeleniumBase.Samples](../../dotnet/samples/SeleniumBase.Samples/SeleniumBase.Samples.csproj) 사용 예제 프로젝트 생성 및 솔루션 등록
 - [x] 세 대상 프레임워크의 Release 빌드 및 DLL·XML 생성 확인
 - [x] .NET 10에서 초기 단위·통합 테스트 검색 및 실행 확인
-- [ ] .NET 10에서 사용 예제 실행 확인
+- [x] .NET 10에서 사용 예제 실행 확인
 - [x] C# 코드 스타일 검사
 
 ### Phase 2. 브라우저 세션 및 공통 기반 구현
@@ -217,7 +217,7 @@ MVP 진행률은 P0 기능 26개 중 검증이 완료된 기능의 비율로 계
 | V04 | 모드 전환 | 동일한 탭, 주소 및 입력값 유지 | 미실행 |
 | V05 | Pure CDP | ChromeDriver 없이 독립 실행 및 수집 | 미실행 |
 | V06 | 자원 관리 | 종료 후 소유 프로세스 및 연결 정리 | 미실행 |
-| V07 | 멀티 타기팅 | 세 대상 프레임워크 빌드 성공 | 통과 (2026-12-30) |
+| V07 | 멀티 타기팅 | 세 대상 프레임워크 빌드 성공 | 통과 (2027-01-01) |
 | V08 | DLL 독립성 | 외부 C# 프로젝트에서 Python 없이 사용 | 미실행 |
 
 기술 검증 성공은 해당 기능의 전체 구현 완료와 별도로 관리한다.
@@ -265,9 +265,9 @@ Step 5 당시 솔루션에는 직접 작성한 C# 소스가 없어 별도의 임
 
 | 대상 프레임워크 | 적용된 C# 버전 | Release 빌드 | DLL·XML 생성 | 최종 확인일 |
 |---|---|---|---|---|
-| netstandard2.0 | 10.0 (명시) | 성공 | 확인 | 2026-12-31 |
-| net8.0 | 12.0 (기본) | 성공 | 확인 | 2026-12-31 |
-| net10.0 | 14.0 (기본) | 성공 | 확인 | 2026-12-31 |
+| netstandard2.0 | 10.0 (명시) | 성공 | 확인 | 2027-01-01 |
+| net8.0 | 12.0 (기본) | 성공 | 확인 | 2027-01-01 |
+| net10.0 | 14.0 (기본) | 성공 | 확인 | 2027-01-01 |
 
 .NET 10 SDK 10.0.405로 솔루션을 복원하고 세 대상을 빌드했다. 경고와 오류는 각각 0건이었다.
 MSBuild에서 세 대상 모두 `Nullable`, `ImplicitUsings`, `Deterministic`, `EnableNETAnalyzers`가 활성화된 것을 확인했다. XML 문서 생성은 라이브러리 프로젝트에만 설정했다.
@@ -282,8 +282,8 @@ MSBuild에서 세 대상 모두 `Nullable`, `ImplicitUsings`, `Deterministic`, `
 
 | 구분 | 실행 환경 | 통과 | 실패 | 건너뜀 | 최종 확인일 |
 |---|---|---:|---:|---:|---|
-| 단위 테스트 | .NET 10 | 2 | 0 | 0 | 2026-12-31 |
-| 통합 테스트 | .NET 10 | 2 | 0 | 0 | 2026-12-31 |
+| 단위 테스트 | .NET 10 | 2 | 0 | 0 | 2027-01-01 |
+| 통합 테스트 | .NET 10 | 2 | 0 | 0 | 2027-01-01 |
 | 브라우저 테스트 | .NET 10 | — | — | — | — |
 
 ### 초기 테스트 검증 (2026-12-31)
@@ -307,7 +307,24 @@ MSBuild에서 세 대상 모두 `Nullable`, `ImplicitUsings`, `Deterministic`, `
 .NET 10 SDK의 기본 `dotnet test` 명령과 xUnit의 기본 실행 설정이 충돌해 두 테스트 프로젝트에만 `IsTestingPlatformApplication=false`를 설정했다.
 이에 따라 VSTest가 `xunit.runner.visualstudio`를 사용한다. 이 환경에서는 `VSTEST_ARTIFACTS_DIRECTORY`가 지정되지 않아 VSTest가 사용자 전용 임시 폴더를 사용한다는 안내가 출력됐다.
 
-이번 검증은 솔루션 내부의 프로젝트 참조와 DLL 로드까지 다룬다. 실제 Chrome 세션과 외부 프로젝트에서의 DLL 독립 사용(V08)은 아직 검증하지 않았다.
+### 사용 예제 실행 검증 (2027-01-01)
+
+솔루션에 네 번째 프로젝트로 `net10.0` 콘솔 예제를 등록했다. [Program.cs](../../dotnet/samples/SeleniumBase.Samples/Program.cs)는 `SeleniumBase`를 이름으로 로드해 어셈블리 정보와 실행 중인 .NET 런타임을 출력한다.
+예제는 `SeleniumBase.csproj`만 직접 참조한다. 테스트 패키지를 포함한 외부 NuGet 의존성은 없다.
+
+`dotnet/`에서 [Release 빌드](09-development-guidelines.md#4-빌드-및-테스트-명령어) 후 다음 명령으로 실행한다.
+
+```bash
+dotnet run --project samples/SeleniumBase.Samples -c Release -f net10.0 --no-build
+```
+
+| 검사 | 확인 결과 |
+|---|---|
+| 정상 실행 | `SeleniumBase` 버전 `1.0.0.0`, 대상 `.NETCoreApp,Version=v10.0`, 런타임 `.NET 10.0.16` 출력 후 종료 코드 0 반환 |
+| DLL 누락 | 라이브러리가 없는 `obj/` 경로의 예제를 별도로 실행해 표준 오류 출력과 종료 코드 1 확인 |
+| 솔루션 전체 | Release 빌드 경고·오류 0건, 기존 단위·통합 테스트 4건 및 코드 스타일 검사 통과 |
+
+Step 6과 Step 7에서는 솔루션 내부의 프로젝트 참조와 DLL 로드를 검증했다. 실제 Chrome 세션과 외부 프로젝트에서의 DLL 독립 사용(V08)은 아직 검증하지 않았다.
 
 ### 검증 원칙
 
@@ -354,7 +371,8 @@ MSBuild에서 세 대상 모두 `Nullable`, `ImplicitUsings`, `Deterministic`, `
 
 | 날짜 | 작업 내용 | 관련 커밋 |
 |---|---|---|
-| 2026-12-31 | Phase 1 Step 6 완료 · 단위·통합 테스트 프로젝트 등록, .NET 10에서 초기 테스트 4건 및 코드 스타일 검사 통과 | — |
+| 2027-01-01 | Phase 1 Step 7 완료 · 콘솔 예제 등록, .NET 10에서 DLL 로드 성공·실패 처리와 전체 빌드·테스트·코드 스타일 확인 | — |
+| 2026-12-31 | Phase 1 Step 6 완료 · 단위·통합 테스트 프로젝트 등록, .NET 10에서 초기 테스트 4건 및 코드 스타일 검사 통과 | `71cc21d4` |
 | 2026-12-31 | Phase 1 Step 5 완료 · C# 코딩 규칙 설정, 임시 코드 검증, 솔루션 스타일 검사 및 세 대상의 Release 빌드 확인 | `97c45fd4` |
 | 2026-12-31 | Phase 1 Step 4 완료 · NuGet 패키지 중앙 관리 적용, 테스트 패키지 복원 및 세 대상의 Release 빌드 확인 | `20e64e9a` |
 | 2026-12-30 | Phase 1 Step 3 완료 · 멀티 타기팅과 공통 빌드 설정 적용, 세 대상의 Release DLL·XML 확인 | `96167702` |
@@ -370,17 +388,17 @@ MSBuild에서 세 대상 모두 `Nullable`, `ImplicitUsings`, `Deterministic`, `
 
 ## 9. 다음 작업
 
-### 현재 진행 중인 작업
+### 현재 상태
 
-Phase 1의 Step 6을 완료했다. .NET 10에서 두 테스트 프로젝트를 각각 실행하거나 솔루션 전체를 한 번에 검사할 수 있다.
+Phase 1의 모든 항목을 완료했다. 라이브러리, 단위·통합 테스트, 콘솔 예제를 한 솔루션에서 빌드할 수 있다. Phase 2와 P0 기능 구현은 아직 시작하지 않았다.
 
 ### 다음 개발 대상
 
-**Phase 1 · Step 7. 사용 예제 프로젝트 생성**
+**Phase 2 · 브라우저 공개 API 및 옵션 설계**
 
-1. `dotnet/samples/SeleniumBase.Samples/`에 `net10.0` 콘솔 프로젝트를 생성하고 솔루션에 등록한다.
-2. 라이브러리 프로젝트를 참조해 DLL을 로드하고 어셈블리 이름과 버전을 출력한다.
-3. Release 빌드 후 .NET 10에서 예제 실행, 기존 테스트 및 코드 스타일을 확인한다.
+1. [MVP 개발 범위](06-mvp-scope.md)의 브라우저 시작·종료(`01-001`) 인수 조건과 기존 Python 구현을 확인한다.
+2. Chrome 세션 생성과 종료, 예외·취소 시 라이브러리가 소유한 자원의 정리 방법을 설계한다.
+3. 연결 상태 확인(`01-004`)과 기본 실행 옵션(`02-001`)을 공개 API에 어떻게 반영할지 정리한다.
 
 ### 다음 작업 시 참고 문서
 
