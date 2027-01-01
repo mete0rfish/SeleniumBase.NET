@@ -8,25 +8,35 @@ SeleniumBase.NET은 다양한 .NET 환경에서 사용할 수 있도록 멀티 �
 
 ## 2. 대상 프레임워크
 
-| Target Framework | 지원 목적 | 빌드 | 실행 테스트 |
-|---|---|:---:|:---:|
-| netstandard2.0 | .NET Framework 호환 | O | X |
-| net8.0 | .NET 8 이상 지원 | O | X |
-| net10.0 | 개발 및 검증 기준 | O | O |
+Phase 1에서 .NET 10 SDK 10.0.405로 확인한 라이브러리 빌드와 실행 범위다.
+
+| 대상 | 지원 목적 | 적용한 C# 버전 | Release 빌드 | 실행 검증 |
+|---|---|---|---|---|
+| `netstandard2.0` | .NET Framework 호환 | 10.0 명시 | 성공 | 제외 |
+| `net8.0` | .NET 8 이상 지원 | 12.0 기본 | 성공 | 제외 |
+| `net10.0` | 개발 및 검증 기준 | 14.0 기본 | 성공 | 단위·통합 테스트와 콘솔 예제 |
 
 ## 3. 프로젝트 설정
 
-저장소 루트 기준으로 `dotnet/global.json`에서 .NET 10 SDK를 선택하고 `dotnet/Directory.Build.props`에서 공통 빌드 설정을 관리한다.
-아래 멀티 타기팅 설정은 `dotnet/src/SeleniumBase/SeleniumBase.csproj`에만 적용한다. 테스트와 예제는 `net10.0`만 대상으로 한다.
+### SDK 및 공통 설정
+
+| 설정 파일 | 적용 범위와 값 |
+|---|---|
+| [global.json](../../dotnet/global.json) | `version=10.0.100`, `rollForward=latestFeature`, `allowPrerelease=false`. 설치된 정식 .NET 10.0 SDK 중 기준 버전 이상의 최신 버전을 선택한다. |
+| [Directory.Build.props](../../dotnet/Directory.Build.props) | 네 프로젝트 모두 `Nullable=enable`, `ImplicitUsings=enable`, `Deterministic=true`, `EnableNETAnalyzers=true`를 상속한다. |
+| [Directory.Packages.props](../../dotnet/Directory.Packages.props) | `ManagePackageVersionsCentrally=true`로 NuGet 패키지 버전을 중앙 관리한다. |
 
 ### 라이브러리 프로젝트
+
+[SeleniumBase.csproj](../../dotnet/src/SeleniumBase/SeleniumBase.csproj)에만 멀티 타기팅과 XML 문서 생성을 설정했다. 각 대상의 어셈블리 이름과 루트 네임스페이스는 `SeleniumBase`로 동일하다.
 
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0;net8.0;net10.0</TargetFrameworks>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
+    <OutputType>Library</OutputType>
+    <AssemblyName>SeleniumBase</AssemblyName>
+    <RootNamespace>SeleniumBase</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
@@ -36,21 +46,17 @@ SeleniumBase.NET은 다양한 .NET 환경에서 사용할 수 있도록 멀티 �
 </Project>
 ```
 
-`netstandard2.0`의 기본 C# 언어 버전은 7.3이다. 위 예시는 Nullable Reference Types와 파일 범위 네임스페이스를 사용하기 위해 해당 대상에 C# 10을 명시하는 제안이다.
+`netstandard2.0`의 기본 언어 버전은 C# 7.3이다. 세 대상에서 nullable 참조 형식과 암시적 전역 `using`을 함께 사용하기 위해 이 대상에만 C# 10을 명시했다. 이 설정으로 세 대상의 빌드에 성공했다.
 
-Microsoft는 대상 프레임워크의 기본 버전보다 높은 언어 버전을 사용하는 구성을 공식 지원하지 않는다. 이 설정을 적용하기 전에 세 대상의 빌드 호환성을 확인한다. 언어 버전을 높여도 최신 런타임 API가 추가되지는 않는다.
+**호환성 주의 사항**
 
-참고 문서로 [C# 언어 버전 구성](https://learn.microsoft.com/ko-kr/dotnet/csharp/language-reference/configure-language-version)을 확인한다.
+Microsoft는 대상 프레임워크의 기본 버전보다 높은 언어 버전을 사용하는 구성을 [공식 지원하지 않는다](https://learn.microsoft.com/ko-kr/dotnet/csharp/language-reference/configure-language-version). SDK를 변경할 때는 세 대상을 다시 빌드한다. 언어 버전을 높여도 최신 런타임 API가 추가되지는 않는다.
 
-### 테스트 프로젝트
+### 테스트 및 예제 프로젝트
 
-```xml
-<PropertyGroup>
-  <TargetFramework>net10.0</TargetFramework>
-  <IsPackable>false</IsPackable>
-  <IsTestProject>true</IsTestProject>
-</PropertyGroup>
-```
+[단위 테스트](../../dotnet/tests/SeleniumBase.UnitTests/SeleniumBase.UnitTests.csproj), [통합 테스트](../../dotnet/tests/SeleniumBase.IntegrationTests/SeleniumBase.IntegrationTests.csproj), [콘솔 예제](../../dotnet/samples/SeleniumBase.Samples/SeleniumBase.Samples.csproj)는 모두 `TargetFramework=net10.0`, `OutputType=Exe`, `IsPackable=false`를 사용한다. 각 프로젝트가 라이브러리를 참조하면 .NET SDK는 `net10.0`용 DLL을 선택한다.
+
+두 테스트 프로젝트에만 `IsTestProject=true`와 `IsTestingPlatformApplication=false`를 지정했다. [테스트 실행기와 패키지](09-development-guidelines.md#테스트-실행기와-패키지)에서 .NET 10의 VSTest 설정을 설명한다.
 
 ## 4. 런타임별 참조 대상
 
@@ -110,9 +116,9 @@ Microsoft는 대상 프레임워크의 기본 버전보다 높은 언어 버전�
 
 ## 7. NuGet 패키지 관리
 
-- 세 가지 대상 프레임워크의 지원 여부를 확인한다.
+- 라이브러리에 추가할 패키지는 세 대상 프레임워크의 지원 여부를 확인한다. 테스트 전용 패키지는 `net10.0`을 기준으로 확인한다.
 - 필요한 경우 프레임워크별 조건부 패키지 참조를 사용한다.
-- 외부 패키지 버전은 `dotnet/Directory.Packages.props`에서 중앙 관리한다.
+- 패키지 버전은 `dotnet/Directory.Packages.props`의 `PackageVersion`에 지정한다. 해당 패키지를 사용하는 프로젝트에서만 버전 없는 `PackageReference`를 추가한다.
 - 불필요한 패키지 참조와 중복 의존성을 제거한다.
 - 최신 버전보다 대상 프레임워크 호환성과 안정성을 우선한다.
 
@@ -139,9 +145,8 @@ dotnet/src/SeleniumBase/bin/
 ## 9. 검증 범위
 
 - 세 가지 대상 프레임워크의 컴파일 가능 여부를 확인한다.
-- 단위 테스트는 .NET 10에서만 수행한다.
-- 통합 테스트는 .NET 10에서만 수행한다.
-- 브라우저 실행 테스트는 .NET 10에서만 수행한다.
+- 단위·통합 테스트, 콘솔 예제와 향후 브라우저 실행 테스트는 .NET 10에서만 수행한다.
+- 솔루션의 프로젝트 참조와 외부 프로젝트에서 배포용 DLL을 직접 사용하는 [독립성 검증(V08)](11-development-progress.md#4-기술-검증-현황)을 구분한다.
 - 하위 런타임 전용 테스트 프로젝트를 생성하지 않는다.
 - 검증하지 않은 런타임의 실제 동작을 보장하지 않는다.
 

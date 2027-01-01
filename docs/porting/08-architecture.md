@@ -14,6 +14,8 @@
 하나의 Git 저장소에서 `dotnet/`을 C# 솔루션 루트로 사용한다.
 기존 Python 프로젝트와 포팅 도구는 원래 위치에 두어 기존 실행 경로와 문서의 소스 참조를 유지한다.
 
+### Phase 1 완료 시점의 구조
+
 ```text
 SeleniumBase.NET/
 ├── AGENTS.md
@@ -27,27 +29,18 @@ SeleniumBase.NET/
 │   ├── Directory.Packages.props
 │   ├── src/
 │   │   └── SeleniumBase/
-│   │       ├── SeleniumBase.csproj
-│   │       ├── Abstractions/
-│   │       ├── Browser/
-│   │       ├── Cdp/
-│   │       ├── UC/
-│   │       ├── Core/
-│   │       ├── Elements/
-│   │       ├── Actions/
-│   │       ├── Waits/
-│   │       ├── Crawling/
-│   │       ├── Network/
-│   │       ├── Models/
-│   │       ├── Options/
-│   │       ├── Exceptions/
-│   │       ├── Compatibility/
-│   │       └── Utilities/
+│   │       └── SeleniumBase.csproj
 │   ├── tests/
 │   │   ├── SeleniumBase.UnitTests/
+│   │   │   ├── SeleniumBase.UnitTests.csproj
+│   │   │   └── AssemblyTests.cs
 │   │   └── SeleniumBase.IntegrationTests/
+│   │       ├── SeleniumBase.IntegrationTests.csproj
+│   │       └── LibraryLoadingTests.cs
 │   └── samples/
 │       └── SeleniumBase.Samples/
+│           ├── SeleniumBase.Samples.csproj
+│           └── Program.cs
 ├── docs/
 │   └── porting/
 ├── tools/
@@ -58,13 +51,31 @@ SeleniumBase.NET/
 └── sbase/
 ```
 
-위 트리는 주요 경로를 표시한 목표 구조다. Phase 1에서는 `dotnet/` 아래에 솔루션, 공통 설정, 라이브러리, 테스트 두 개와 예제 프로젝트를 구성한다.
-라이브러리 내부의 기능별 디렉터리는 해당 기능을 구현하는 시점에 생성한다.
-기존 Python 원본과 예제는 분석과 동작 비교를 위한 읽기 전용 자료로 취급한다.
+위 트리는 Git에서 관리하는 주요 경로를 보여 준다. 빌드 결과물과 임시 파일은 생략했다. 기존 Python 원본과 예제는 분석과 동작 비교를 위한 읽기 전용 자료로 취급한다.
+
+### 프로젝트별 책임과 참조 관계
+
+| 프로젝트 | 대상 | Phase 1에서 하는 일 |
+|---|---|---|
+| [SeleniumBase](../../dotnet/src/SeleniumBase/SeleniumBase.csproj) | `netstandard2.0`, `net8.0`, `net10.0` | 대상별 DLL과 XML 문서 생성 |
+| [SeleniumBase.UnitTests](../../dotnet/tests/SeleniumBase.UnitTests/AssemblyTests.cs) | `net10.0` | DLL의 어셈블리 이름과 버전 확인 |
+| [SeleniumBase.IntegrationTests](../../dotnet/tests/SeleniumBase.IntegrationTests/LibraryLoadingTests.cs) | `net10.0` | 실제 로드 경로와 대상 프레임워크 확인 |
+| [SeleniumBase.Samples](../../dotnet/samples/SeleniumBase.Samples/Program.cs) | `net10.0` | DLL 정보와 현재 런타임을 출력하는 콘솔 예제 |
+
+[솔루션](../../dotnet/SeleniumBase.NET.sln)의 두 테스트 프로젝트와 예제는 각각 `ProjectReference`로 `SeleniumBase.csproj`를 직접 참조한다. 세 프로젝트는 서로 참조하지 않으며, 테스트 패키지는 테스트 프로젝트에만 선언한다. [예제 실행 방법](09-development-guidelines.md#4-빌드-및-테스트-명령어)은 개발 지침에서 확인한다.
+
+### 솔루션 설정 파일
+
+| `dotnet/` 아래 파일 | 역할 |
+|---|---|
+| [global.json](../../dotnet/global.json) | .NET 10 SDK 선택 |
+| [Directory.Build.props](../../dotnet/Directory.Build.props) | 네 프로젝트의 공통 컴파일 및 분석 설정 |
+| [Directory.Packages.props](../../dotnet/Directory.Packages.props) | NuGet 패키지 버전 중앙 관리 |
+| [.editorconfig](../../dotnet/.editorconfig) | C# 서식과 명명 규칙 및 권장 스타일 설정 |
 
 ## 3. 디렉터리별 책임
 
-아래 경로는 라이브러리 프로젝트 디렉터리인 `dotnet/src/SeleniumBase/`를 기준으로 한다.
+아래 표와 이후의 계층도는 Phase 2부터 구현할 목표 구조다. Phase 1에서 `dotnet/src/SeleniumBase/` 아래에 등록한 파일은 `SeleniumBase.csproj` 하나다. 기능별 디렉터리는 해당 기능을 구현할 때 이 경로에 생성한다.
 
 | 디렉터리 | 책임 |
 |---|---|
@@ -152,7 +163,7 @@ var links = await browser.GetLinksAsync();
 Console.WriteLine(title);
 ```
 
-위 코드는 목표 API를 설명하기 위한 예시이며 실제 메서드 명세는 구현 전에 확정한다.
+위 코드는 향후 브라우저 API의 사용 예시다. 실제 메서드 명세는 구현 전에 확정한다. Phase 1에서 실행할 수 있는 [콘솔 예제](../../dotnet/samples/SeleniumBase.Samples/Program.cs)는 Chrome을 시작하지 않고 DLL을 로드한다.
 
 ## 7. 의존성 관리
 

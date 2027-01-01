@@ -29,23 +29,20 @@ Python 기반 SeleniumBase의 핵심 기능을 C#으로 포팅하여 웹 자동�
 
 | 구분 | 기술 |
 |---|---|
-| Language | C# |
-| Development SDK | .NET 10 SDK |
-| Target Frameworks | netstandard2.0;net8.0;net10.0 |
-| Test Framework Target | net10.0 |
-| Project Type | Multi-target Class Library (DLL) |
-| Project Format | SDK-style Project |
-| Browser | Google Chrome |
-| WebDriver | Selenium.WebDriver |
-| Protocol | Chrome DevTools Protocol (CDP) |
-| WebSocket | System.Net.WebSockets |
-| HTTP | System.Net.Http |
-| JSON | System.Text.Json |
-| Async | Task, async/await, CancellationToken |
-| Logging | Microsoft.Extensions.Logging.Abstractions |
-| Testing | xUnit |
-| Package Manager | NuGet |
-| Code Style | `dotnet/.editorconfig` |
+| 언어 | C# |
+| 개발 SDK | .NET 10 SDK (`dotnet/global.json`) |
+| 라이브러리 | SDK 스타일 클래스 라이브러리 (`SeleniumBase.dll`) |
+| 라이브러리 빌드 대상 | `netstandard2.0`, `net8.0`, `net10.0` |
+| 테스트 및 콘솔 예제 | `net10.0` 전용, 라이브러리 프로젝트 직접 참조 |
+| 테스트 실행 | xUnit v3, VSTest (`xunit.runner.visualstudio`) |
+| 공통 빌드 설정 | `dotnet/Directory.Build.props` |
+| NuGet 버전 중앙 관리 | `dotnet/Directory.Packages.props` |
+| 코드 스타일 | `dotnet/.editorconfig` |
+| 브라우저 및 통신 계획 | Google Chrome, Selenium.WebDriver, Chrome DevTools Protocol (CDP) |
+| 네트워크 및 JSON 계획 | System.Net.WebSockets, System.Net.Http, System.Text.Json |
+| 비동기 및 로깅 계획 | Task, async/await, CancellationToken, Microsoft.Extensions.Logging.Abstractions |
+
+Phase 1에서 직접 추가한 NuGet 패키지는 테스트 전용이다. 라이브러리의 실제 의존성은 [프로젝트 파일](dotnet/src/SeleniumBase/SeleniumBase.csproj)에서, 검증 범위는 [개발 진행 현황](docs/porting/11-development-progress.md)에서 확인한다.
 
 ## 3. 멀티 타기팅 및 호환성 정책
 
@@ -76,7 +73,7 @@ Python 기반 SeleniumBase의 핵심 기능을 C#으로 포팅하여 웹 자동�
 ### 검증 및 테스트 정책
 
 - 모든 개발 과정의 기능 검증 및 테스트는 .NET 10 환경에서만 수행한다.
-- 테스트 프로젝트의 대상 프레임워크는 `net10.0`으로 고정한다.
+- 테스트와 사용 예제 프로젝트의 대상 프레임워크는 `net10.0`으로 고정한다.
 - 단위 테스트, 통합 테스트, 브라우저 실행 테스트는 .NET 10에서만 수행한다.
 - 하위 프레임워크에 대한 별도의 테스트 프로젝트를 생성하지 않는다.
 - 하위 프레임워크의 빌드 호환성과 실제 런타임 검증을 구분한다.

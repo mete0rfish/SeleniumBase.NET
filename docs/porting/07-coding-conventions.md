@@ -12,7 +12,18 @@ SeleniumBase.NET의 모든 C# 코드는 Microsoft 공식 C# 코딩 컨벤션 및
 | Framework Design Guidelines | [Microsoft Learn](https://learn.microsoft.com/ko-kr/dotnet/standard/design-guidelines/) |
 | Asynchronous Programming | [Microsoft Learn](https://learn.microsoft.com/ko-kr/dotnet/csharp/asynchronous-programming/) |
 
-프로젝트별 세부 규칙은 `.editorconfig`에서 관리한다.
+### 자동 검사와 코드 검토
+
+[dotnet/.editorconfig](../../dotnet/.editorconfig)는 `dotnet/` 아래의 C# 파일에 적용된다. 솔루션을 복원한 뒤 `dotnet/`에서 `dotnet format SeleniumBase.NET.sln --no-restore --verify-no-changes`로 파일을 수정하지 않고 검사한다.
+
+| 구분 | 검사 내용 | 확인 방법 |
+|---|---|---|
+| 서식 | 들여쓰기, 중괄호 위치, 줄바꿈 | `IDE0055` 경고 |
+| 명명 | 대소문자, 인터페이스와 필드 접두사, `async` 메서드의 `Async` 접미사 | `IDE1006` 경고 |
+| 권장 스타일 | 파일 범위 네임스페이스, 접근 제한자, `var`, `readonly`, 기본 자료형, 불필요한 `this.` | 편집기 제안. 위 명령의 기본 검사 수준은 경고 이상이다. |
+| 의미와 동작 | 메서드 책임, 테스트 이름의 의미, 취소 처리, 자원 소유권 | 코드 검토와 테스트 |
+
+공통 빌드 설정에서 `EnforceCodeStyleInBuild`를 활성화하지 않았으므로 Release 빌드와 스타일 검사를 각각 수행한다.
 
 ## 2. 명명 규칙
 
@@ -35,6 +46,10 @@ SeleniumBase.NET의 모든 C# 코드는 Microsoft 공식 C# 코딩 컨벤션 및
 | Private Static Field | `s_camelCase` | `s_defaultTimeout` |
 | Constant | PascalCase | `DefaultTimeout` |
 | Generic Type Parameter | T + PascalCase | `TResult` |
+
+일반 메서드의 `Async` 접미사 자동 검사는 `async` 한정자가 있는 경우에 적용된다. `async` 없이 `Task`를 반환하는 메서드의 이름은 코드 검토에서 확인한다.
+
+`dotnet/tests/` 아래에서는 비동기 테스트도 [테스트 메서드 명명 규칙](09-development-guidelines.md#테스트-메서드-명명-규칙)을 따른다. 자동 검사는 밑줄로 구분한 각 단어의 대소문자를 확인한다. 세 부분이 대상 메서드, 조건, 기대 결과를 표현하는지는 코드 검토에서 확인한다.
 
 ### 약어 사용 규칙
 
@@ -115,6 +130,8 @@ SeleniumBase.NET의 모든 C# 코드는 Microsoft 공식 C# 코딩 컨벤션 및
 - 코드 변경 시 관련 주석을 함께 갱신한다.
 
 ### 작성 예시
+
+다음은 향후 브라우저 세션 API를 가정한 문서 주석 예시다. `netstandard2.0`에서 `IAsyncDisposable`을 사용하려면 [호환 패키지](10-compatibility.md#5-주요-api-호환성)를 검토한다.
 
 ```csharp
 namespace SeleniumBase.Abstractions;
