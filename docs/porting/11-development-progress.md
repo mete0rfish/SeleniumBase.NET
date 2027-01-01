@@ -5,8 +5,8 @@
 | 항목 | 내용 |
 |---|---|
 | 프로젝트명 | SeleniumBase.NET |
-| 현재 단계 | Phase 1 진행 중 · Step 5 C# 코딩 규칙 설정 및 검사 완료 |
-| 다음 단계 | Step 6 단위 및 통합 테스트 프로젝트 생성 |
+| 현재 단계 | Phase 1 진행 중 · Step 6 단위 및 통합 테스트 프로젝트 생성 및 검증 완료 |
+| 다음 단계 | Step 7 사용 예제 프로젝트 생성 |
 | C# 솔루션 경로 | [dotnet/SeleniumBase.NET.sln](../../dotnet/SeleniumBase.NET.sln) |
 | 개발 SDK | .NET 10 SDK |
 | 라이브러리 빌드 대상 | netstandard2.0, net8.0, net10.0 |
@@ -71,11 +71,12 @@ MVP 진행률은 P0 기능 26개 중 검증이 완료된 기능의 비율로 계
 - [x] [Directory.Packages.props](../../dotnet/Directory.Packages.props)에 NuGet 패키지 중앙 관리 설정
 - [x] [.editorconfig](../../dotnet/.editorconfig)에 C# 코딩 규칙 적용
 - [x] 저장소 루트의 `.gitignore`에서 .NET 빌드 및 테스트 결과물 제외
-- [ ] `dotnet/tests/SeleniumBase.UnitTests/`에 단위 테스트 프로젝트 생성
-- [ ] `dotnet/tests/SeleniumBase.IntegrationTests/`에 통합 테스트 프로젝트 생성
+- [x] [SeleniumBase.UnitTests](../../dotnet/tests/SeleniumBase.UnitTests/SeleniumBase.UnitTests.csproj) 단위 테스트 프로젝트 생성 및 솔루션 등록
+- [x] [SeleniumBase.IntegrationTests](../../dotnet/tests/SeleniumBase.IntegrationTests/SeleniumBase.IntegrationTests.csproj) 통합 테스트 프로젝트 생성 및 솔루션 등록
 - [ ] `dotnet/samples/SeleniumBase.Samples/`에 사용 예제 프로젝트 생성
 - [x] 세 대상 프레임워크의 Release 빌드 및 DLL·XML 생성 확인
-- [ ] .NET 10에서 단위 테스트, 통합 테스트 및 예제 실행 확인
+- [x] .NET 10에서 초기 단위·통합 테스트 검색 및 실행 확인
+- [ ] .NET 10에서 사용 예제 실행 확인
 - [x] C# 코드 스타일 검사
 
 ### Phase 2. 브라우저 세션 및 공통 기반 구현
@@ -242,13 +243,13 @@ MVP 진행률은 P0 기능 26개 중 검증이 완료된 기능의 비율로 계
 | xunit.runner.visualstudio | 4.0.2 |
 
 세 대상의 라이브러리 의존성 목록에 테스트 패키지가 없음을 확인했다. 같은 커밋에서 중앙 설정을 적용한 빌드와 생략한 빌드의 DLL·XML 6개가 각각 일치했다.
-검증용 임시 프로젝트는 삭제했다. 실제 단위·통합 테스트는 Step 6에서 테스트 프로젝트를 생성한 후 실행한다.
+검증용 임시 프로젝트는 삭제했다. Step 6에서 두 테스트 프로젝트가 위 버전을 그대로 사용하는 것을 확인했다.
 
 ### C# 코딩 규칙 검증 (2026-12-31)
 
 [C# 코딩 컨벤션](07-coding-conventions.md)에 따라 `dotnet/` 아래의 C# 파일에 서식·명명 규칙을 경고로, 권장 스타일을 제안으로 설정했다.
 `dotnet/`에서 `dotnet format SeleniumBase.NET.sln --no-restore --verify-no-changes` 검사를 통과했다.
-현재 솔루션에는 직접 작성한 C# 소스가 없어 별도의 임시 `net10.0` 프로젝트에서 규칙을 검증했다.
+Step 5 당시 솔루션에는 직접 작성한 C# 소스가 없어 별도의 임시 `net10.0` 프로젝트에서 규칙을 검증했다.
 
 | 검사 | 확인 결과 |
 |---|---|
@@ -281,9 +282,34 @@ MSBuild에서 세 대상 모두 `Nullable`, `ImplicitUsings`, `Deterministic`, `
 
 | 구분 | 실행 환경 | 통과 | 실패 | 건너뜀 | 최종 확인일 |
 |---|---|---:|---:|---:|---|
-| 단위 테스트 | .NET 10 | — | — | — | — |
-| 통합 테스트 | .NET 10 | — | — | — | — |
+| 단위 테스트 | .NET 10 | 2 | 0 | 0 | 2026-12-31 |
+| 통합 테스트 | .NET 10 | 2 | 0 | 0 | 2026-12-31 |
 | 브라우저 테스트 | .NET 10 | — | — | — | — |
+
+### 초기 테스트 검증 (2026-12-31)
+
+두 xUnit 프로젝트는 `net10.0`만 대상으로 하며 각각 `SeleniumBase.csproj`를 직접 참조한다.
+라이브러리의 세 빌드 대상 모두에서 테스트 패키지가 직접 또는 간접 의존성에 포함되지 않음을 확인했다.
+
+- [AssemblyTests.cs](../../dotnet/tests/SeleniumBase.UnitTests/AssemblyTests.cs)는 DLL의 어셈블리 이름이 `SeleniumBase`이고 버전이 `0.0.0.0`이 아닌지 확인한다.
+- [LibraryLoadingTests.cs](../../dotnet/tests/SeleniumBase.IntegrationTests/LibraryLoadingTests.cs)는 이름으로 로드한 DLL이 테스트 출력 폴더에 있고 대상 프레임워크가 .NET 10인지 확인한다.
+
+라이브러리를 참조하기 전에는 4건 모두 DLL을 찾지 못해 실패했다. 참조를 추가한 뒤 세 대상의 라이브러리와 두 테스트 프로젝트가 Release 빌드에 성공했다. 경고와 오류는 각각 0건이었다.
+`dotnet/`에서 다음 검사를 통과했다.
+
+| 검사 | 결과 |
+|---|---|
+| `dotnet test SeleniumBase.NET.sln -c Release --no-build --list-tests` | 단위 2건, 통합 2건 검색 |
+| [개발 및 테스트 지침](09-development-guidelines.md#4-빌드-및-테스트-명령어)에 따른 프로젝트별 실행 | 각 2건 통과 |
+| `dotnet test SeleniumBase.NET.sln -c Release --no-build` | 전체 4건 통과, 실패 및 건너뜀 0건 |
+| `dotnet format SeleniumBase.NET.sln --no-restore --verify-no-changes` | 코드 스타일 검사 통과 |
+
+.NET 10 SDK의 기본 `dotnet test` 명령과 xUnit의 기본 실행 설정이 충돌해 두 테스트 프로젝트에만 `IsTestingPlatformApplication=false`를 설정했다.
+이에 따라 VSTest가 `xunit.runner.visualstudio`를 사용한다. 이 환경에서는 `VSTEST_ARTIFACTS_DIRECTORY`가 지정되지 않아 VSTest가 사용자 전용 임시 폴더를 사용한다는 안내가 출력됐다.
+
+이번 검증은 솔루션 내부의 프로젝트 참조와 DLL 로드까지 다룬다. 실제 Chrome 세션과 외부 프로젝트에서의 DLL 독립 사용(V08)은 아직 검증하지 않았다.
+
+### 검증 원칙
 
 - 모든 빌드는 .NET 10 SDK를 사용한다.
 - 런타임 검증 및 테스트는 .NET 10에서만 수행한다.
@@ -328,7 +354,8 @@ MSBuild에서 세 대상 모두 `Nullable`, `ImplicitUsings`, `Deterministic`, `
 
 | 날짜 | 작업 내용 | 관련 커밋 |
 |---|---|---|
-| 2026-12-31 | Phase 1 Step 5 완료 · C# 코딩 규칙 설정, 임시 코드 검증, 솔루션 스타일 검사 및 세 대상의 Release 빌드 확인 | — |
+| 2026-12-31 | Phase 1 Step 6 완료 · 단위·통합 테스트 프로젝트 등록, .NET 10에서 초기 테스트 4건 및 코드 스타일 검사 통과 | — |
+| 2026-12-31 | Phase 1 Step 5 완료 · C# 코딩 규칙 설정, 임시 코드 검증, 솔루션 스타일 검사 및 세 대상의 Release 빌드 확인 | `97c45fd4` |
 | 2026-12-31 | Phase 1 Step 4 완료 · NuGet 패키지 중앙 관리 적용, 테스트 패키지 복원 및 세 대상의 Release 빌드 확인 | `20e64e9a` |
 | 2026-12-30 | Phase 1 Step 3 완료 · 멀티 타기팅과 공통 빌드 설정 적용, 세 대상의 Release DLL·XML 확인 | `96167702` |
 | 2026-12-30 | Phase 1 Step 5 중 Git 제외 설정 선행 완료 · `dotnet/`의 빌드·테스트 결과물, Visual Studio 개인 설정, NuGet 패키지 제외 | `bc77eed7` |
@@ -345,15 +372,15 @@ MSBuild에서 세 대상 모두 `Nullable`, `ImplicitUsings`, `Deterministic`, `
 
 ### 현재 진행 중인 작업
 
-Phase 1의 Step 5를 완료했다. 실제 단위·통합 테스트 프로젝트는 아직 생성하지 않았다.
+Phase 1의 Step 6을 완료했다. .NET 10에서 두 테스트 프로젝트를 각각 실행하거나 솔루션 전체를 한 번에 검사할 수 있다.
 
 ### 다음 개발 대상
 
-**Phase 1 · Step 6. 단위 및 통합 테스트 프로젝트 생성**
+**Phase 1 · Step 7. 사용 예제 프로젝트 생성**
 
-1. `dotnet/tests/` 아래에 `SeleniumBase.UnitTests`와 `SeleniumBase.IntegrationTests`를 `net10.0`으로 생성하고 솔루션에 등록한다.
-2. 라이브러리 프로젝트와 중앙 관리 중인 테스트 패키지를 참조한다.
-3. 어셈블리 정보와 DLL 로드를 확인하는 초기 테스트를 작성하고 .NET 10에서 테스트 검색·실행과 코드 스타일을 검증한다.
+1. `dotnet/samples/SeleniumBase.Samples/`에 `net10.0` 콘솔 프로젝트를 생성하고 솔루션에 등록한다.
+2. 라이브러리 프로젝트를 참조해 DLL을 로드하고 어셈블리 이름과 버전을 출력한다.
+3. Release 빌드 후 .NET 10에서 예제 실행, 기존 테스트 및 코드 스타일을 확인한다.
 
 ### 다음 작업 시 참고 문서
 
